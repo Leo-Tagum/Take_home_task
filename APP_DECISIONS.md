@@ -8,6 +8,19 @@ _Work in progress — filled in incrementally as decisions are made, not reconst
 
 ## Key architecture / schema decisions
 
+### OAuth: redirect flow, not token exchange
+
+Shopify's currently-recommended pattern for embedded apps is token exchange (session token from App Bridge → swapped server-side for an access token, no browser redirect). The official Shopify CLI **Node/Express template**, however, still ships wired to the classic redirect-based OAuth flow (`shopify.auth.begin()` → `/api/auth/callback`) via `@shopify/shopify-app-express` — that package doesn't expose token exchange, only the older pattern.
+
+**Decision:** keep the template's redirect flow as-is, rather than hand-rolling token exchange against the lower-level `@shopify/shopify-api` package.
+
+**Why:** auth is the highest-stakes, most security-sensitive path in the app. The maintained `@shopify/shopify-app-express` package is tested and documented; hand-rolling token exchange under a tight timeline, on a stack I'm new to, concentrates risk exactly where a bug is costliest — a broken install or an auth security gap, potentially surfacing right before a live demo. The redirect flow is still a fully valid, currently-shipped, Shopify-supported pattern for embedded apps, just not the newest one. Time saved here goes toward the parts of the brief actually being evaluated for creativity and product thinking (rules engine, dashboard, quiz, branding).
+
+**Tradeoff acknowledged:** this isn't the most current pattern Shopify recommends, and a reviewer who knows Shopify deeply may notice. Listed under Future Improvements below.
+
+
 ## Tradeoffs
 
 ## What I'd improve with more time
+
+- Migrate auth from the redirect flow to token exchange, Shopify's current recommended pattern for embedded apps (see tradeoff above) — would mean implementing it against `@shopify/shopify-api` directly rather than the Express template's default wiring.
