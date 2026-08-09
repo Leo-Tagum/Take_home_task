@@ -1,9 +1,7 @@
 import { BillingInterval, LATEST_API_VERSION } from "@shopify/shopify-api";
 import { shopifyApp } from "@shopify/shopify-app-express";
-import { SQLiteSessionStorage } from "@shopify/shopify-app-session-storage-sqlite";
+import { DrizzleMySQLSessionStorage } from "./db/sessionStorage.js";
 import { restResources } from "@shopify/shopify-api/rest/admin/2024-10";
-
-const DB_PATH = `${process.cwd()}/database.sqlite`;
 
 // The transactions with Shopify will always be marked as test transactions, unless NODE_ENV is production.
 // See the ensureBilling helper to learn more about billing in this template.
@@ -34,8 +32,10 @@ const shopify = shopifyApp({
   webhooks: {
     path: "/api/webhooks",
   },
-  // This should be replaced with your preferred storage strategy
-  sessionStorage: new SQLiteSessionStorage(DB_PATH),
+  // Custom Drizzle + MySQL session storage — see db/sessionStorage.js and
+  // APP_DECISIONS.md for why this is hand-rolled instead of the official
+  // @shopify/shopify-app-session-storage-mysql package.
+  sessionStorage: new DrizzleMySQLSessionStorage(),
 });
 
 export default shopify;

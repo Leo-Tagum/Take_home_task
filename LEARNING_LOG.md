@@ -19,3 +19,15 @@ Entry format:
 
 ---
 
+## Day 1 — Milestone B: real OAuth persisted to MySQL via Drizzle
+
+1. **What I built:** `db/schema.js` (shops/rules/activity_log tables), `db/client.js` (Drizzle + mysql2 pool), `db/sessionStorage.js` (`DrizzleMySQLSessionStorage`, a hand-rolled implementation of `@shopify/shopify-api`'s `SessionStorage` interface), and swapped it into `shopify.js` in place of the template's default `SQLiteSessionStorage`. Ran `drizzle-kit generate` + `migrate` against the MySQL container, then reinstalled the app and confirmed a real session row landed in MySQL (`offline_purposebuilt-jhshgmev.myshopify.com`, real access token, `write_products` scope).
+
+2. **Why it works this way:** `@shopify/shopify-api`'s `Session` class has a fixed set of properties (id, shop, state, isOnline, scope, accessToken, expires, onlineAccessInfo) and two helper methods — `session.toPropertyArray()` (Session → array of [key, value] pairs, ready for a DB write) and `Session.fromPropertyArray()` (array of DB row entries → Session, going the other way). By naming the `shops` table's columns exactly the same as the Session class's own property names, storing/loading becomes a direct round-trip with zero field-mapping code — the same trick the official SQLite/Postgres storage adapters use internally (confirmed by reading the actual SQLite adapter source in `node_modules`). `expires` is stored as a plain number (ms since epoch) since that's literally what `toPropertyArray()` produces (`value.getTime()`); no need for the seconds-conversion the SQLite adapter does (that was just to fit SQLite's integer column comfortably).
+
+    One real bug hit along the way: the dev server kept crashing with `DATABASE_URL is not set` even after creating `.env` — because `.env` was sitting in `/app` (the workspace root) while the actual Node process's cwd is `/app/web` (where `dotenv/config` looks by default). Moved `.env` into `/app/web` and it resolved immediately. Lesson: in an npm-workspaces monorepo, env files need to live next to whichever workspace actually runs the process, not at the monorepo root.
+
+3. **To study further:** How npm workspaces decide the working directory for a given workspace's scripts (why `/app/web` and not `/app`); what exactly happens during "Registering webhooks" in the OAuth completion log line; whether/how `onDuplicateKeyUpdate` in Drizzle's MySQL dialect compares to a real upsert in raw SQL.
+
+---
+

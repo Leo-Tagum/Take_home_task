@@ -18,6 +18,14 @@ Shopify's currently-recommended pattern for embedded apps is token exchange (ses
 
 **Tradeoff acknowledged:** this isn't the most current pattern Shopify recommends, and a reviewer who knows Shopify deeply may notice. Listed under Future Improvements below.
 
+### Custom Drizzle session storage, not the official MySQL package
+
+`@shopify/shopify-app-session-storage-mysql` exists and would work, but it manages its own raw-SQL table outside Drizzle — meaning only the business tables (`rules`, `activity_log`) would be Drizzle-managed, and sessions would live in a separate, unmigrated table.
+
+**Decision:** hand-roll a small `DrizzleMySQLSessionStorage` (`app/web/db/sessionStorage.js`) implementing `@shopify/shopify-api`'s `SessionStorage` interface (`storeSession`/`loadSession`/`deleteSession`/`deleteSessions`/`findSessionsByShop`), backed by a Drizzle-managed `shops` table.
+
+**Why:** every table — sessions included — lives in one Drizzle migration set, which is a stronger "architecture" story than mixing a Drizzle schema with an opaque package-managed table. The `shops` table's columns are named to match the `Session` class's own properties exactly (`id`, `shop`, `state`, `isOnline`, `scope`, `accessToken`, `expires`, `onlineAccessInfo`), so rows round-trip through `session.toPropertyArray()` / `Session.fromPropertyArray()` with zero field-mapping — the same approach Shopify's own official SQLite/Postgres adapters use internally.
+
 
 ## Tradeoffs
 
