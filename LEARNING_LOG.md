@@ -31,3 +31,13 @@ Entry format:
 
 ---
 
+## Day 1 — Theme scaffold on Dawn, walking skeleton complete
+
+1. **What I built:** Cloned Dawn (`shopify theme init --clone-url https://github.com/Shopify/dawn.git`) into `/theme`, ran `shopify theme dev` against the same dev store, and confirmed the default Home page renders. Hit a snag first: the dev store had storefront password protection on and it wasn't toggleable off (still needed the panel/plan-related restriction), so used `--store-password` to authenticate the preview instead of disabling it.
+
+2. **Why it works this way:** `shopify theme init`'s CLI default recently changed from Dawn to a bare "skeleton-theme" — decided to explicitly override with `--clone-url` and pull Dawn directly, since Dawn ships with working Home/Collection/Product/Cart pages, a real CSS token system, and existing sections to build on, versus skeleton-theme's empty folder structure. Dawn itself is plain Liquid + CSS + minimal vanilla JS (no framework, no build step) — fully consistent with the brief's tech requirement, not a deviation from it. Theme and app both point at the same dev store (`purposebuilt-jhshgmev.myshopify.com`) — that's literally the only thing tying the two halves of this project together, since Shopify doesn't have a first-class "bundle app + theme" concept.
+
+3. **To study further:** How Dawn's CSS custom-property/token system is organized (which files define the tokens vs. which consume them) before starting the brand restyle; why some dev stores enforce storefront password protection even when the toggle is switched off in the UI; the practical difference between `shopify theme dev` (local preview server) and `shopify theme push` (actually publishing draft/live theme code to the store).
+
+---
+

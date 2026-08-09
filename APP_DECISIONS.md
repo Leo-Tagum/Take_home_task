@@ -26,6 +26,11 @@ Shopify's currently-recommended pattern for embedded apps is token exchange (ses
 
 **Why:** every table — sessions included — lives in one Drizzle migration set, which is a stronger "architecture" story than mixing a Drizzle schema with an opaque package-managed table. The `shops` table's columns are named to match the `Session` class's own properties exactly (`id`, `shop`, `state`, `isOnline`, `scope`, `accessToken`, `expires`, `onlineAccessInfo`), so rows round-trip through `session.toPropertyArray()` / `Session.fromPropertyArray()` with zero field-mapping — the same approach Shopify's own official SQLite/Postgres adapters use internally.
 
+### Theme base: Dawn, not the CLI's default skeleton-theme
+
+`shopify theme init`'s current default clones a bare "skeleton-theme" — folder structure only, no working pages, sections, or CSS. Explicitly overrode this with `--clone-url` to clone **Dawn** (Shopify's official reference theme) instead.
+
+**Why:** Dawn ships with working Home/Collection/Product/Cart pages, functional cart/variant JS, and a CSS custom-property token system designed to be restyled — meaning time goes toward the brand restyle and the custom sections/quiz (the actually-original parts) instead of rebuilding cart and page-layout mechanics from zero on a stack I'm new to, under a tight deadline. Dawn is itself plain Liquid + CSS + minimal vanilla JS, so this doesn't deviate from the brief's tech requirement — and forking Dawn is the standard, expected way real Shopify themes are built, not a shortcut around "originality" (which the brief ties to the store concept and standout feature, both fully custom here, not to the underlying page/cart plumbing).
 
 ## Tradeoffs
 
