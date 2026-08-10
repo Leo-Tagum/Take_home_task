@@ -138,25 +138,3 @@
   text-align: center;
   color: rgba(var(--color-foreground), 0.7);
 }
-
-/* Shop-wide "recommended for you" highlight (Collection/Product pages) —
-   softened to brand tone, not the game-rarity-glow originally described.
-   See APP_DECISIONS.md, "Highlight style". */
-.pc-advisor-recommended {
-  position: relative;
-  border: 2px solid rgb(var(--color-button));
-  border-radius: 0.5rem;
-}
-
-.pc-advisor-recommended__badge {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 2;
-  background: rgb(var(--color-button));
-  color: rgb(var(--color-button-text));
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-}
