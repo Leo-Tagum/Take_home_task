@@ -7,6 +7,20 @@ import { diffRuleSnapshots } from "../utils/diff";
 
 const ACTION_STATUS = { create: "success", update: "info", delete: "critical" };
 
+/**
+ * The `actor` column stores whatever identifier made the change — for
+ * normal merchant activity that's the raw Shopify session id
+ * (`offline_shop.myshopify.com`), since there's no per-staff online
+ * session to attribute to (see APP_DECISIONS.md, session storage
+ * decision). Raw session ids aren't meant for merchants to read, so
+ * display-format them here rather than change what's actually stored.
+ */
+function formatActor(actor) {
+  if (!actor) return "—";
+  if (actor.startsWith("offline_")) return "Merchant";
+  return actor;
+}
+
 export default function ActivityLog() {
   const [selectedEntry, setSelectedEntry] = useState(null);
 
@@ -46,7 +60,7 @@ export default function ActivityLog() {
                     {entry.action}
                   </Badge>,
                   entry.ruleSnapshotLabel || "—",
-                  entry.actor || "—",
+                  formatActor(entry.actor),
                   entry.action === "update" ? (
                     <button
                       key={`details-${entry.id}`}
