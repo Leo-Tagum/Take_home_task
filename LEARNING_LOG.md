@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Metafield sync, the theme↔app connector
+
+1. **What I built:** `metafieldSyncService.js` — pushes active rules into a shop-level metafield via Admin GraphQL `metafieldsSet`, called from the rules routes right after a successful create/update/delete. Verified twice: once as a standalone script hitting Shopify's API directly with the stored access token (proves the mechanism), once by actually editing a rule in the browser and watching the metafield's timestamp/content update within seconds (proves the real code path).
+
+2. **Why it works this way:** couldn't run the real app's `shopify.js` in a standalone script — `shopifyApp()` requires the API key/secret, which the Shopify CLI injects into the dev server's process environment at launch and never writes to disk (for good reason — don't want secrets sitting in a file). So the first verification pass bypassed the SDK wrapper entirely and called the Admin GraphQL endpoint with a plain `fetch()` using the access token already sitting in MySQL from a completed OAuth flow — a REST/GraphQL call only needs the shop domain + token, not the app's client ID/secret (those are only used during the OAuth handshake itself). That's also why testing "does the mechanism work" and "does the actual code path work" ended up being two separate checks — proving one doesn't automatically prove the other when the untested piece is *how the process gets its credentials*, not the API call itself.
+
+3. **To study further:** exactly how the Shopify CLI injects env vars into the dev server process (where they actually come from — Partners API at `shopify app dev` launch time, presumably, but didn't trace it precisely); GraphQL Admin API rate limiting / cost points, since this sync fires on every single rule mutation with no batching.
+
+---
+
 ## Day 2 (deadline day) — Rule create/edit form, designed via the UI/UX template
 
 1. **What I built:** the create/edit rule form (`pages/rules/new.jsx`, `pages/rules/[id].jsx`), designed by actually working through `docs/ui-ux-prompt-template.md` first instead of jumping to code — the filled spec is in `docs/specs/rule-create-edit-form.md`. Backend validation (duplicate-active-slug block, require software, require all spec fields) verified with a throwaway script before wiring the UI to it.
