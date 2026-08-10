@@ -8,7 +8,10 @@ import {
   Button,
   Stack,
   Text,
+  Banner,
 } from "@shopify/polaris";
+import { useQuery } from "react-query";
+import { apiFetch } from "../utils/api";
 
 const TRACK_OPTIONS = [
   { value: "creative", label: "Creative" },
@@ -42,13 +45,33 @@ function emptyForm(defaults = {}) {
   };
 }
 
-/** Shared create/edit form for a rule. Used by pages/rules/new.jsx and pages/rules/[id].jsx. */
-export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSaving, isDeleting }) {
+/**
+ * Shared create/edit form for a rule. Used by pages/rules/new.jsx and
+ * pages/rules/[id].jsx. Field order and validation follow
+ * docs/specs/rule-create-edit-form.md — natural fill sequence (who this is
+ * for -> what's recommended -> why -> specs -> software -> publish toggle
+ * last), persona picked from the same registry the quiz uses (not free
+ * text, so a rule can never target a use case the quiz doesn't show), and
+ * client-side hints for the three hard requirements the server enforces
+ * (software count, spec completeness, duplicate active slug).
+ */
+export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSaving, isDeleting, serverError }) {
   const [form, setForm] = useState(() => emptyForm(initialValues));
+
+  const { data: useCases, isLoading: isLoadingUseCases } = useQuery({
+    queryKey: ["use-cases"],
+    queryFn: () => apiFetch("/api/use-cases"),
+    refetchOnWindowFocus: false,
+  });
 
   const setField = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
   const setSpecField = (field) => (value) =>
     setForm((f) => ({ ...f, specSummary: { ...f.specSummary, [field]: value } }));
+
+  const setPersona = (slug) => {
+    const match = useCases?.find((uc) => uc.slug === slug);
+    setForm((f) => ({ ...f, useCaseSlug: slug, useCaseLabel: match?.label || f.useCaseLabel }));
+  };
 
   const setSoftware = (index, field) => (value) =>
     setForm((f) => ({
@@ -70,6 +93,10 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
       softwareRecommendations: f.softwareRecommendations.filter((_, i) => i !== index),
     }));
 
+  const hasSoftware = form.softwareRecommendations.some((row) => row.name.trim());
+  const missingSpecFields = Object.entries(form.specSummary).filter(([, value]) => !value.trim());
+  const canSubmit = Boolean(form.useCaseSlug) && hasSoftware && missingSpecFields.length === 0;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({
@@ -78,29 +105,36 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
     });
   };
 
+  const personaOptions = [
+    { value: "", label: isLoadingUseCases ? "Loading…" : "Select a use case", disabled: true },
+    ...(useCases || []).map((uc) => ({ value: uc.slug, label: uc.label })),
+  ];
+
   return (
     <form onSubmit={handleSubmit}>
       <Stack vertical spacing="loose">
-        <Card sectioned title="Use case">
+        {serverError && (
+          <Banner status="critical" title="Couldn't save">
+            <Text as="p">{serverError}</Text>
+          </Banner>
+        )}
+
+        <Card sectioned title="Who this is for">
           <FormLayout>
-            <FormLayout.Group>
-              <TextField
-                label="Use case slug"
-                helpText="Matches what the storefront quiz sends, e.g. architecture-student"
-                value={form.useCaseSlug}
-                onChange={setField("useCaseSlug")}
-                requiredIndicator
-                autoComplete="off"
-              />
-              <TextField
-                label="Use case label"
-                helpText="Shown to the merchant and, indirectly, the customer"
-                value={form.useCaseLabel}
-                onChange={setField("useCaseLabel")}
-                requiredIndicator
-                autoComplete="off"
-              />
-            </FormLayout.Group>
+            <Select
+              label="Use case"
+              helpText="Picked from the same 6 personas the storefront quiz shows — keeps every rule reachable from the quiz, never orphaned by a typo."
+              options={personaOptions}
+              value={form.useCaseSlug}
+              onChange={setPersona}
+              disabled={isLoadingUseCases}
+              requiredIndicator
+            />
+          </FormLayout>
+        </Card>
+
+        <Card sectioned title="What to recommend">
+          <FormLayout>
             <FormLayout.Group>
               <Select label="Track" options={TRACK_OPTIONS} value={form.track} onChange={setField("track")} />
               <Select
@@ -118,11 +152,10 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
               requiredIndicator
               autoComplete="off"
             />
-            <Checkbox label="Active (shown to customers)" checked={form.isActive} onChange={setField("isActive")} />
           </FormLayout>
         </Card>
 
-        <Card sectioned title="Customer-facing copy">
+        <Card sectioned title="Why, in plain words">
           <FormLayout>
             <TextField
               label="Plain-language reason"
@@ -133,13 +166,18 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
               requiredIndicator
               autoComplete="off"
             />
+          </FormLayout>
+        </Card>
+
+        <Card sectioned title="Specs, in plain words">
+          <FormLayout>
             <FormLayout.Group>
-              <TextField label="CPU (plain language)" value={form.specSummary.cpu} onChange={setSpecField("cpu")} autoComplete="off" />
-              <TextField label="GPU (plain language)" value={form.specSummary.gpu} onChange={setSpecField("gpu")} autoComplete="off" />
+              <TextField label="CPU" value={form.specSummary.cpu} onChange={setSpecField("cpu")} requiredIndicator autoComplete="off" />
+              <TextField label="GPU" value={form.specSummary.gpu} onChange={setSpecField("gpu")} requiredIndicator autoComplete="off" />
             </FormLayout.Group>
             <FormLayout.Group>
-              <TextField label="RAM (plain language)" value={form.specSummary.ram} onChange={setSpecField("ram")} autoComplete="off" />
-              <TextField label="Storage (plain language)" value={form.specSummary.storage} onChange={setSpecField("storage")} autoComplete="off" />
+              <TextField label="RAM" value={form.specSummary.ram} onChange={setSpecField("ram")} requiredIndicator autoComplete="off" />
+              <TextField label="Storage" value={form.specSummary.storage} onChange={setSpecField("storage")} requiredIndicator autoComplete="off" />
             </FormLayout.Group>
           </FormLayout>
         </Card>
@@ -174,7 +212,21 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
               </FormLayout>
             ))}
             <Button onClick={addSoftwareRow}>Add another</Button>
+            {!hasSoftware && (
+              <Text as="p" color="critical">
+                At least one software recommendation is required — hardware + software bundled is a core part of the pitch.
+              </Text>
+            )}
           </Stack>
+        </Card>
+
+        <Card sectioned title="Ready to publish?">
+          <Checkbox
+            label="Active (shown to customers)"
+            checked={form.isActive}
+            onChange={setField("isActive")}
+            helpText="Only one active rule is allowed per use case — publishing this will be blocked if another active rule already covers it."
+          />
         </Card>
 
         <Stack distribution="equalSpacing">
@@ -186,16 +238,11 @@ export function RuleForm({ initialValues, onSubmit, onDelete, submitLabel, isSav
             )}
           </Stack.Item>
           <Stack.Item>
-            <Button primary submit loading={isSaving}>
+            <Button primary submit loading={isSaving} disabled={!canSubmit}>
               {submitLabel}
             </Button>
           </Stack.Item>
         </Stack>
-        {form.softwareRecommendations.every((row) => !row.name.trim()) && (
-          <Text as="p" color="subdued">
-            At least one software recommendation is a good idea — customers see this as real screen space, not a footnote.
-          </Text>
-        )}
       </Stack>
     </form>
   );

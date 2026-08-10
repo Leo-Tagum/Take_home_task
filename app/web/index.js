@@ -9,6 +9,7 @@ import PrivacyWebhookHandlers from "./privacy.js";
 import { rulesRouter } from "./routes/rules.js";
 import { activityLogRouter } from "./routes/activityLog.js";
 import { dashboardRouter } from "./routes/dashboard.js";
+import { useCasesRouter } from "./routes/useCases.js";
 
 const PORT = parseInt(
   process.env.BACKEND_PORT || process.env.PORT || "3000",
@@ -44,6 +45,7 @@ app.use(express.json());
 app.use("/api/rules", rulesRouter());
 app.use("/api/activity-log", activityLogRouter());
 app.use("/api/dashboard", dashboardRouter());
+app.use("/api/use-cases", useCasesRouter());
 
 app.use(shopify.cspHeaders());
 app.use(serveStatic(STATIC_PATH, { index: false }));

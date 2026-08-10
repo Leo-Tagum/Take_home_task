@@ -31,9 +31,9 @@ const WRITABLE_FIELDS = [
 /**
  * Filters a client payload down to the writable field set. The return type
  * is intentionally loose (Object.fromEntries can't preserve per-key literal
- * types) — the real safety net is runtime, not compile-time: the route's
- * validateRulePayload requires the right fields to be present, and MySQL's
- * own enum columns (track, specTier) reject invalid values as a backstop.
+ * types) — the real safety net is runtime, not compile-time: business-rule
+ * validation below requires the right fields/shape, and MySQL's own enum
+ * columns (track, specTier) reject invalid values as a backstop.
  * @param {RuleInput} data
  * @returns {any}
  */
@@ -41,6 +41,73 @@ function pickWritableFields(data) {
   return Object.fromEntries(
     WRITABLE_FIELDS.filter((field) => data[field] !== undefined).map((field) => [field, data[field]])
   );
+}
+
+/** Thrown for business-rule violations (as opposed to unexpected server errors) —
+ * routes catch this specifically to return 400 with the message, per the rule
+ * form spec (docs/specs/rule-create-edit-form.md). */
+export class ValidationError extends Error {}
+
+const REQUIRED_FIELDS = [
+  "useCaseSlug",
+  "useCaseLabel",
+  "track",
+  "specTier",
+  "reasonPlain",
+  "specSummary",
+  "productTag",
+  "softwareRecommendations",
+];
+
+const SPEC_SUMMARY_KEYS = ["cpu", "gpu", "ram", "storage"];
+
+/**
+ * Validates the *effective* final state of a rule (already merged with any
+ * existing row, for updates) against the hard requirements from the rule
+ * form spec: required fields present, at least one software recommendation,
+ * and all four plain-language spec fields filled in.
+ * @param {Record<string, any>} effective
+ */
+function validateRuleShape(effective) {
+  const missing = REQUIRED_FIELDS.filter(
+    (field) => effective[field] === undefined || effective[field] === null || effective[field] === ""
+  );
+  if (missing.length > 0) {
+    throw new ValidationError(`Missing required field(s): ${missing.join(", ")}`);
+  }
+
+  const hasSoftware = Array.isArray(effective.softwareRecommendations)
+    && effective.softwareRecommendations.some((row) => row && String(row.name || "").trim());
+  if (!hasSoftware) {
+    throw new ValidationError("At least one software recommendation is required.");
+  }
+
+  const specSummary = effective.specSummary || {};
+  const missingSpecs = SPEC_SUMMARY_KEYS.filter((key) => !String(specSummary[key] || "").trim());
+  if (missingSpecs.length > 0) {
+    throw new ValidationError(`Missing spec field(s): ${missingSpecs.join(", ")}`);
+  }
+}
+
+/**
+ * Blocks a second active rule for the same use case — the quiz's matching
+ * logic takes the first match it finds, so two active rules for one
+ * persona is a silent, confusing ambiguity rather than a hard error at
+ * write time. excludeRuleId lets an update re-save its own row without
+ * tripping on itself.
+ * @param {string} shopId
+ * @param {string} useCaseSlug
+ * @param {number} [excludeRuleId]
+ */
+async function assertNoDuplicateActiveSlug(shopId, useCaseSlug, excludeRuleId) {
+  const conditions = [eq(rules.shopId, shopId), eq(rules.useCaseSlug, useCaseSlug), eq(rules.isActive, true)];
+  const matches = await db.select().from(rules).where(and(...conditions));
+  const conflict = matches.find((row) => row.id !== excludeRuleId);
+  if (conflict) {
+    throw new ValidationError(
+      `An active rule for this use case already exists (id ${conflict.id}) — edit it instead of creating a duplicate.`
+    );
+  }
 }
 
 /**
@@ -73,12 +140,18 @@ export async function getRule(shopId, id) {
  * @param {string | null} [actor]
  */
 export async function createRule(shopId, data, actor = null) {
+  const writable = pickWritableFields(data);
+  validateRuleShape(writable);
+  if (writable.isActive !== false) {
+    await assertNoDuplicateActiveSlug(shopId, writable.useCaseSlug);
+  }
+
   return db.transaction(async (tx) => {
     // pickWritableFields' return type can't statically prove it matches the
     // schema's strict insert shape (see its own comment) — the runtime
-    // allowlist + validateRulePayload + MySQL's enum columns are the actual
+    // allowlist + validateRuleShape + MySQL's enum columns are the actual
     // guardrails here, so this cast is a deliberate, narrow escape hatch.
-    const insertValues = /** @type {any} */ ({ ...pickWritableFields(data), shopId });
+    const insertValues = /** @type {any} */ ({ ...writable, shopId });
     const [result] = await tx.insert(rules).values(insertValues);
     const insertId = result.insertId;
 
@@ -105,6 +178,25 @@ export async function createRule(shopId, data, actor = null) {
  * @param {string | null} [actor]
  */
 export async function updateRule(shopId, id, data, actor = null) {
+  const writable = pickWritableFields(data);
+
+  // Validate against the *effective* final row (existing + incoming
+  // changes merged), not just whatever fields this particular request
+  // happened to send — a partial update shouldn't be able to leave the
+  // row in an invalid state.
+  const [existing] = await db.select().from(rules).where(and(eq(rules.id, id), eq(rules.shopId, shopId)));
+  if (!existing) return undefined;
+  // existing.specSummary comes back from Drizzle typed as `unknown` (it's a
+  // JSON column with no `.$type<T>()` annotation on the schema) — cast to
+  // spread it; the actual runtime shape is guaranteed by validateRuleShape
+  // having passed on whatever created this row in the first place.
+  const existingSpecSummary = /** @type {Record<string, string>} */ (existing.specSummary) || {};
+  const effective = { ...existing, ...writable, specSummary: { ...existingSpecSummary, ...writable.specSummary } };
+  validateRuleShape(effective);
+  if (effective.isActive) {
+    await assertNoDuplicateActiveSlug(shopId, effective.useCaseSlug, id);
+  }
+
   return db.transaction(async (tx) => {
     const [before] = await tx
       .select()
@@ -114,7 +206,7 @@ export async function updateRule(shopId, id, data, actor = null) {
 
     await tx
       .update(rules)
-      .set(pickWritableFields(data))
+      .set(writable)
       .where(and(eq(rules.id, id), eq(rules.shopId, shopId)));
 
     const [after] = await tx.select().from(rules).where(eq(rules.id, id));
