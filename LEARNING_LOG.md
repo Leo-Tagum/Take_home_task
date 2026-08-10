@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Rule create/edit form, designed via the UI/UX template
+
+1. **What I built:** the create/edit rule form (`pages/rules/new.jsx`, `pages/rules/[id].jsx`), designed by actually working through `docs/ui-ux-prompt-template.md` first instead of jumping to code — the filled spec is in `docs/specs/rule-create-edit-form.md`. Backend validation (duplicate-active-slug block, require software, require all spec fields) verified with a throwaway script before wiring the UI to it.
+
+2. **Why it works this way:** the persona field is a dropdown fed from a new `/api/use-cases` route instead of free text, so a rule can never target a use case the quiz doesn't actually show — a typo in a free-text slug would've created a silently orphaned rule. Validation lives in the service layer (`rulesService.js`), not just the route — `updateRule` validates the *effective merged row* (existing data + incoming changes), not just whatever fields a given request happened to send, so a partial update can't leave the row in an invalid state. Delete requires a confirmation modal — caught as a gap while filling out the "states to cover" section of the template, not something I'd have thought to add otherwise.
+
+3. **To study further:** why Drizzle types JSON columns as `unknown` by default instead of something narrower (`.$type<T>()` annotations — didn't have time to explore mid-build); the actual difference between validating at the API boundary vs. the service layer vs. the database constraint level, and when each is the right layer for a given rule.
+
+---
+
 ## Day 1 — Milestone A: app installs & embeds, default auth
 
 1. **What I built:** Scaffolded `/app` from Shopify's official Node/Express + Vite/React template, ran `shopify app dev` against the dev store (`purposebuilt-jhshgmev.myshopify.com`), approved the install, and confirmed the app renders embedded inside Shopify admin (the default "Product Counter" demo page).
