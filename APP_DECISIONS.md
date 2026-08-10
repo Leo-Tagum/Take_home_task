@@ -32,6 +32,16 @@ Shopify's currently-recommended pattern for embedded apps is token exchange (ses
 
 **Why:** Dawn ships with working Home/Collection/Product/Cart pages, functional cart/variant JS, and a CSS custom-property token system designed to be restyled — meaning time goes toward the brand restyle and the custom sections/quiz (the actually-original parts) instead of rebuilding cart and page-layout mechanics from zero on a stack I'm new to, under a tight deadline. Dawn is itself plain Liquid + CSS + minimal vanilla JS, so this doesn't deviate from the brief's tech requirement — and forking Dawn is the standard, expected way real Shopify themes are built, not a shortcut around "originality" (which the brief ties to the store concept and standout feature, both fully custom here, not to the underlying page/cart plumbing).
 
+### Results UX: one adaptive template, not per-persona dashboards
+
+Considered building structurally distinct result-page designs per customer persona (Visual Artist, Architecture Student, Engineering Student, Teacher, Computer Science Student, Hobbyist) — a different layout/visual treatment for each.
+
+**Decision:** one consistent results template (same layout, same visual hierarchy, same components every time). Personalization comes entirely from **content** — whichever `rules` row matches the selected persona drives the plain-language reason, recommended spec tier, specs, and software recommendations shown. A small accent color/icon keyed off the rule's `track` gives a lightweight tailored feel without a second design system. Rendering happens client-side in `quiz.js`, reading the rules already embedded in the page (per the metafields decision) — one JS templating function reused across every persona, not one per persona.
+
+**Why:** six distinct page designs means six times the sections/CSS/QA surface, in Liquid and vanilla JS that are both still new to me, with the last day of the timeline reserved for polish rather than new builds. The real risk was ending up with six inconsistent or unevenly-finished screens, which reads worse to a panel than one experience that's fully thought through. It also directly serves the brand goal of *not* overloading the customer — one well-designed pattern is simpler to understand than six, for the customer and for me building it. The store's originality lives in the concept, the use-case-first flow, and the plain-language framing — not in how many different page layouts exist, so this doesn't cost anything on that front.
+
+**Tradeoff acknowledged:** less visually distinct between personas than fully separate designs would be — a hobbyist and an architecture student see the same layout shape, just different words and numbers. Mitigated by the track-based accent color/icon, and by writing genuinely distinct plain-language copy per persona so the *content* still feels personal even though the *frame* doesn't change.
+
 ## Tradeoffs
 
 ## What I'd improve with more time
