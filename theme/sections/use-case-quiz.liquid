@@ -22,7 +22,7 @@
   rule, it simply won't appear as a quiz option — the storefront only ever
   offers use cases it can actually answer.
 {%- endcomment -%}
-<div class="quiz color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+<div id="use-case-quiz" class="quiz color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
   <div class="page-width quiz__container">
     <div class="quiz__intro" data-quiz-step="intro">
       <h2 class="quiz__heading">{{ section.settings.heading | default: "What will you be using it for?" }}</h2>

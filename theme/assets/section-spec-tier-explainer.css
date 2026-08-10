@@ -1,0 +1,38 @@
+.tier-explainer__header {
+  text-align: center;
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+}
+
+.tier-explainer__header p {
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.tier-explainer__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.tier-card {
+  padding: 1.25rem;
+  border: 1px solid rgba(var(--color-foreground), 0.1);
+  border-radius: 0.5rem;
+}
+
+.tier-card__name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.tier-card__description {
+  color: rgba(var(--color-foreground), 0.8);
+  margin-bottom: 0.75rem;
+}
+
+.tier-card__best-for {
+  font-size: 0.85rem;
+  color: rgba(var(--color-foreground), 0.6);
+  margin: 0;
+}

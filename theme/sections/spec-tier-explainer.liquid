@@ -1,0 +1,116 @@
+{{ 'section-spec-tier-explainer.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- comment -%}
+  Plain-language explainer for the 4 spec tiers — reinforces the brand's
+  "knowledgeable friend, not a spec sheet" tone even for someone browsing
+  without taking the quiz. See docs/ui-ux-prompt-template.md conventions:
+  each tier's content is merchant-editable, not hardcoded to our seed data.
+{%- endcomment -%}
+<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width">
+    <div class="tier-explainer__header">
+      <h2>{{ section.settings.heading | default: "Four tiers, explained plainly" }}</h2>
+      <p>{{ section.settings.subheading | default: "No jargon — just what each tier is actually good for." }}</p>
+    </div>
+    <div class="tier-explainer__grid">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'tier' -%}
+            <div class="tier-card" {{ block.shopify_attributes }}>
+              <p class="tier-card__name">{{ block.settings.name }}</p>
+              <p class="tier-card__description">{{ block.settings.description }}</p>
+              <p class="tier-card__best-for">{{ block.settings.best_for }}</p>
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Spec tier explainer",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Four tiers, explained plainly"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "No jargon — just what each tier is actually good for."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Tier name", "default": "Starter" },
+        { "type": "textarea", "id": "description", "label": "Plain-language description", "default": "Comfortable for everyday use." },
+        { "type": "text", "id": "best_for", "label": "Best for", "default": "Browsing, streaming, schoolwork" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Spec tier explainer",
+      "blocks": [
+        { "type": "tier", "settings": { "name": "Starter", "description": "Smooth for everyday use — browsing, streaming, schoolwork.", "best_for": "Everyday tasks, no heavy software" } },
+        { "type": "tier", "settings": { "name": "Balanced", "description": "Handles multitasking and lighter creative or dev work without slowdown.", "best_for": "Coding, light editing, multitasking" } },
+        { "type": "tier", "settings": { "name": "Performance", "description": "Built for demanding software — CAD, 3D rendering, video editing.", "best_for": "CAD, rendering, video work" } },
+        { "type": "tier", "settings": { "name": "Pro", "description": "The most headroom, for the heaviest workloads and largest projects.", "best_for": "Heavy simulation, large-scale production" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

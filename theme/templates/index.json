@@ -3,6 +3,25 @@
     "use_case_quiz": {
       "type": "use-case-quiz"
     },
+    "software_spotlight": {
+      "type": "software-spotlight",
+      "blocks": {
+        "cad": { "type": "example", "settings": { "category": "Design & CAD", "names": "Revit, AutoCAD, SketchUp" } },
+        "dev": { "type": "example", "settings": { "category": "Dev tools", "names": "VS Code, Docker, Android Studio" } },
+        "everyday": { "type": "example", "settings": { "category": "Everyday", "names": "Google Workspace, Zoom, Canva" } }
+      },
+      "block_order": ["cad", "dev", "everyday"]
+    },
+    "spec_tier_explainer": {
+      "type": "spec-tier-explainer",
+      "blocks": {
+        "starter": { "type": "tier", "settings": { "name": "Starter", "description": "Smooth for everyday use — browsing, streaming, schoolwork.", "best_for": "Everyday tasks, no heavy software" } },
+        "balanced": { "type": "tier", "settings": { "name": "Balanced", "description": "Handles multitasking and lighter creative or dev work without slowdown.", "best_for": "Coding, light editing, multitasking" } },
+        "performance": { "type": "tier", "settings": { "name": "Performance", "description": "Built for demanding software — CAD, 3D rendering, video editing.", "best_for": "CAD, rendering, video work" } },
+        "pro": { "type": "tier", "settings": { "name": "Pro", "description": "The most headroom, for the heaviest workloads and largest projects.", "best_for": "Heavy simulation, large-scale production" } }
+      },
+      "block_order": ["starter", "balanced", "performance", "pro"]
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -73,6 +92,8 @@
   },
   "order": [
     "use_case_quiz",
+    "software_spotlight",
+    "spec_tier_explainer",
     "image_banner",
     "featured_collection"
   ]

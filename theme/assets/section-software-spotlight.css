@@ -1,0 +1,41 @@
+.software-spotlight {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media screen and (max-width: 749px) {
+  .software-spotlight {
+    grid-template-columns: 1fr;
+  }
+}
+
+.software-spotlight__text p {
+  color: rgba(var(--color-foreground), 0.8);
+  margin: 0.75rem 0 1.5rem;
+}
+
+.software-spotlight__examples {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.software-example {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: rgba(var(--color-foreground), 0.04);
+}
+
+.software-example__category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(var(--color-foreground), 0.55);
+  margin-bottom: 0.25rem;
+}
+
+.software-example__names {
+  font-weight: 600;
+  margin: 0;
+}
