@@ -8,6 +8,20 @@ _Work in progress — filled in incrementally as decisions are made, not reconst
 
 ## Key architecture / schema decisions
 
+### Theme ↔ app connector: shop-level metafield, not an app proxy
+
+The theme needs to read the merchant's current rules to power the storefront quiz. Two ways to get data from the app to the theme: an app proxy endpoint the theme calls live, or syncing the data into a metafield the theme reads directly.
+
+**Decision:** on every rule create/update/delete, the app pushes the shop's full active rule set into a shop-level metafield (`custom.pc_advisor_rules`, type `json`) via the Admin GraphQL `metafieldsSet` mutation. The theme's quiz reads that metafield at render time and matches client-side in plain JS — no app proxy, no live network call per quiz submission.
+
+**Why:** the rule set only changes when a merchant edits it in the admin — infrequently, and never in response to a customer's quiz answer. There's no reason to pay a network round-trip on every quiz submission for data that's effectively static between merchant edits. Reading an already-rendered metafield value is also simpler to reason about and debug than standing up and securing an app proxy route.
+
+**Mechanics:** the sync is best-effort and fires synchronously right after the DB write, not inside the same transaction — a Shopify API hiccup shouldn't roll back or block a rule save that already succeeded. If the sync call fails, it's logged server-side and surfaced to the merchant as a non-blocking warning ("rule saved, but the storefront copy may be a beat behind") rather than a failed request, since the actual data is safe in MySQL regardless.
+
+**Verified two ways before trusting it:** first, the mechanism itself against the real dev store, independent of the app's request-handling code (a standalone script using the stored offline access token directly against the Admin API). Second, the real code path — editing a rule through the actual running app and confirming the metafield's timestamp and content updated within seconds, end to end.
+
+**Tradeoff acknowledged:** no retry queue — a failed sync just waits for the next successful mutation to catch up, rather than actively retrying. Listed under Future Improvements below.
+
 ### OAuth: redirect flow, not token exchange
 
 Shopify's currently-recommended pattern for embedded apps is token exchange (session token from App Bridge → swapped server-side for an access token, no browser redirect). The official Shopify CLI **Node/Express template**, however, still ships wired to the classic redirect-based OAuth flow (`shopify.auth.begin()` → `/api/auth/callback`) via `@shopify/shopify-app-express` — that package doesn't expose token exchange, only the older pattern.
