@@ -1,0 +1,162 @@
+/* Use-case quiz + result — see docs/specs/storefront-quiz-and-recommendation.md.
+   Colors/type reuse Dawn's existing RGB custom-property system so the brand
+   pass (editing settings_data.json) restyles this too, not a parallel system. */
+
+.quiz__container {
+  max-width: 44rem;
+  text-align: center;
+}
+
+.quiz__heading {
+  margin-bottom: 0.5rem;
+}
+
+.quiz__subheading {
+  color: rgba(var(--color-foreground), 0.75);
+  margin-bottom: 2rem;
+}
+
+.quiz__options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.quiz__option {
+  min-width: 12rem;
+}
+
+.quiz__result {
+  text-align: left;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+/* Track accent — a lightweight "feels tailored" touch without a second
+   design system (see APP_DECISIONS.md, "Results UX"). */
+.quiz__result[data-track] .quiz-result__tier {
+  border-left: 4px solid var(--quiz-track-accent, rgb(var(--color-button)));
+}
+.quiz__result[data-track="creative"] { --quiz-track-accent: #b5679a; }
+.quiz__result[data-track="engineering"] { --quiz-track-accent: #4b7fc4; }
+.quiz__result[data-track="gaming"] { --quiz-track-accent: #4f9c63; }
+.quiz__result[data-track="business"] { --quiz-track-accent: #c99a3e; }
+.quiz__result[data-track="general"] { --quiz-track-accent: #8a8f98; }
+
+.quiz-result__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+  color: rgba(var(--color-foreground), 0.6);
+  margin-bottom: 0.5rem;
+}
+
+/* Plain-language reason comes first and largest — the core priority
+   decision (reason -> tier -> specs -> software), enforced visually, not
+   just in markup order. */
+.quiz-result__reason {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.quiz-result__tier {
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(var(--color-button), 0.1);
+  color: rgb(var(--color-button));
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.quiz-result__specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 2rem;
+  padding: 1rem;
+  background: rgba(var(--color-foreground), 0.03);
+  border-radius: 0.5rem;
+}
+
+.quiz-result__spec dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(var(--color-foreground), 0.55);
+}
+
+.quiz-result__spec dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.quiz-result__software h3 {
+  margin-bottom: 0.75rem;
+}
+
+.quiz-result__software-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.software-card {
+  padding: 0.85rem;
+  border: 1px solid rgba(var(--color-foreground), 0.1);
+  border-radius: 0.5rem;
+}
+
+.software-card__name {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.software-card__why {
+  font-size: 0.85rem;
+  color: rgba(var(--color-foreground), 0.7);
+  margin: 0;
+}
+
+.quiz-result__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.quiz__restart {
+  display: block;
+  margin: 1.5rem auto 0;
+}
+
+.quiz__empty {
+  text-align: center;
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+/* Shop-wide "recommended for you" highlight (Collection/Product pages) —
+   softened to brand tone, not the game-rarity-glow originally described.
+   See APP_DECISIONS.md, "Highlight style". */
+.pc-advisor-recommended {
+  position: relative;
+  border: 2px solid rgb(var(--color-button));
+  border-radius: 0.5rem;
+}
+
+.pc-advisor-recommended__badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  background: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
