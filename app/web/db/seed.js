@@ -7,7 +7,7 @@ import { db } from "./client.js";
 import { shops, rules } from "./schema.js";
 import { createRule } from "../services/rulesService.js";
 
-const SEED_RULES = [
+const SEED_RULES = /** @type {const} */ ([
   {
     useCaseSlug: "visual-artist",
     useCaseLabel: "Visual Artist",
@@ -121,7 +121,7 @@ const SEED_RULES = [
       { name: "Spotify", why: "Uninterrupted streaming" },
     ],
   },
-];
+]);
 
 async function seed() {
   const allShops = await db.select().from(shops);
@@ -146,7 +146,7 @@ async function seed() {
         continue;
       }
 
-      await db.insert(rules).values({ ...rule, shopId: shop.id });
+      await createRule(shop.id, rule, "seed-script");
       inserted++;
     }
 
