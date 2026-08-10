@@ -42,8 +42,18 @@ Considered building structurally distinct result-page designs per customer perso
 
 **Tradeoff acknowledged:** less visually distinct between personas than fully separate designs would be — a hobbyist and an architecture student see the same layout shape, just different words and numbers. Mitigated by the track-based accent color/icon, and by writing genuinely distinct plain-language copy per persona so the *content* still feels personal even though the *frame* doesn't change.
 
+### Matching stays single-factor: persona only, no budget or multi-select
+
+Considered adding a second matching factor — budget tier ("cheap" vs. "best performance") or multi-select use cases (e.g. a CS student who also edits video) — on top of the existing persona-only matching.
+
+**Decision:** kept matching to one factor (persona → recommendation). No budget question, no multi-select.
+
+**Why:** a second factor isn't a small add-on — it either means writing distinct content for every persona × budget combination (3x the content work for 18 rows instead of 6), or replacing the simple rules lookup with a scoring/weighting engine to combine factors. The latter directly undoes the "rules table over AI/NLP — simpler, more explainable to a panel" decision above; a scoring algorithm reintroduces most of the complexity that decision was meant to avoid. It also means more quiz questions before the customer sees a result, which works against the deliberate "don't overload the consumer" framing behind the use-case-first flow. Same category of tradeoff as leaving free-text/NLP input out of scope: a real, honest limitation of a v1 tool, not an oversight.
+
 ## Tradeoffs
 
 ## What I'd improve with more time
 
 - Migrate auth from the redirect flow to token exchange, Shopify's current recommended pattern for embedded apps (see tradeoff above) — would mean implementing it against `@shopify/shopify-api` directly rather than the Express template's default wiring.
+- Multi-select use cases (a customer isn't always exactly one persona — e.g. a CS student who also edits video) with a ranked or blended recommendation instead of a single best match.
+- Budget-aware ranking — let the customer nudge the recommendation toward cheaper or higher-performance, once the single-factor rules approach has proven out and there's room to add a scoring layer without abandoning the "simple, explainable" rules-table approach.
