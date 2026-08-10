@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Collections/product setup, 2 remaining custom sections
+
+1. **What I built:** an idempotent script (`seed-storefront-catalog.js`) that creates 8 tier×device placeholder products and matching automated collections via the Admin REST API, since the dev store's "generate test data" option only gives generic snowboard sample products — useless for a PC/laptop store demo. Also built the last 2 required custom sections (spec-tier explainer, software spotlight), completing all 3.
+
+2. **Why it works this way:** Shopify's "smart collections" (now more often called automated collections) auto-populate from tag rules — I create the collection once with `rules: [{tag: "tier-X"}, {tag: "type-Y"}]` and `disjunctive: false` (AND, not OR), and Shopify itself keeps membership current as products get tagged, no manual curation needed going forward. The collection `handle` is set explicitly to match what the quiz's JS already constructs (`${specTier}-laptop`) — the two sides agree on a naming convention rather than one reading configuration from the other. Caught a real bug this way too: the software-spotlight section's CTA linked to `#use-case-quiz`, but the quiz section had no matching `id` attribute — an anchor link to nowhere, only visible once the second section actually existed to click it from.
+
+3. **To study further:** the difference between Shopify's REST "smart collections" and the newer GraphQL `collectionCreate` with `ruleSet` — used REST here because it was more predictable to get right quickly, but the GraphQL path is probably where new development is happening; Liquid's block/schema system for merchant-editable sections (blocks, `block_order`, `shopify_attributes`) — used it correctly by pattern-matching Dawn's own sections, but don't yet have a first-principles understanding of how the theme editor maps saved block data back onto a section at render time.
+
+---
+
 ## Day 2 (deadline day) — Metafield sync, the theme↔app connector
 
 1. **What I built:** `metafieldSyncService.js` — pushes active rules into a shop-level metafield via Admin GraphQL `metafieldsSet`, called from the rules routes right after a successful create/update/delete. Verified twice: once as a standalone script hitting Shopify's API directly with the stored access token (proves the mechanism), once by actually editing a rule in the browser and watching the metafield's timestamp/content update within seconds (proves the real code path).
