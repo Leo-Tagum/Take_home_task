@@ -10,7 +10,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "node db/seed.js"
+    "db:seed": "node db/seed.js",
+    "seed:storefront-catalog": "node db/seed-storefront-catalog.js"
   },
   "type": "module",
   "engines": {
