@@ -57,17 +57,17 @@ Architecture Student: "Handles Revit and Twinmotion comfortably," performance ti
 
 - No literal game-loot "Epic skin" glow — resolved to a tasteful brand-toned badge/border instead
 - No budget or multi-select question (already decided out of scope)
-- No device-type content duplication — same recommendation content regardless of device type, if the routing-only approach is confirmed
+- No device-type content duplication — same recommendation content regardless of device type (routing-only, confirmed)
 - No loyalty/upgrade feature in this build — documented separately in `APP_DECISIONS.md` as a future improvement, not attempted now
 
 ## Success criteria
 
 A non-technical buyer completes the quiz and understands their recommendation without needing to ask "wait, what does that mean." Continuing to browse afterward, they can tell which products are "for them" without re-reading everything on the page.
 
-## Decisions (resolved, one still open)
+## Decisions (all resolved)
 
 1. **Naming:** results screen is "Your recommendation," not "dashboard" — avoids clash with the admin app's Dashboard.
 2. **Software presentation:** shown as cards, not a plain list — matches the "software gets real screen space" brand decision.
 3. **Highlight style:** softened to brand tone — a "Recommended for you" badge/border in the established warm palette, not a game-rarity glow.
-4. **Device type (Laptop/PC) — still needs your confirmation:** proposed as a **routing-only** choice. The recommendation itself (reason, specs, software) stays exactly what the persona-driven rule produces; picking "Laptop" or "Desktop" only changes which tagged collection the "Shop now" button links to. No duplicated content per device type, no schema change to the rules table — just an extra tag/collection per tier and a small UI toggle. **Confirm this matches your intent before I build it, or say if you pictured the recommendation content itself changing by device type.**
+4. **Device type (Laptop/PC) — confirmed: routing-only.** The recommendation itself (reason, specs, software) stays exactly what the persona-driven rule produces; picking "Laptop" or "Desktop" only changes which tagged collection the "Shop now" button links to. No duplicated content per device type, no schema change to the `rules` table. **Real consequence to build for:** this doubles the collection count (8 instead of 4 — one per tier × device type), since we're keeping the earlier decision to use tag-based automated collections rather than depending on Search & Discovery filtering. Products need a second tag dimension (`type-laptop` / `type-desktop`) alongside the existing tier tag.
 5. **Loyalty/upgrade feature:** documented in `APP_DECISIONS.md` as a future improvement with a real schema sketch — not built in this pass.
