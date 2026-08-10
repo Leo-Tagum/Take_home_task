@@ -10,6 +10,43 @@ import { rules, activityLog } from "../db/schema.js";
  * write so the rule and its audit entry never go out of sync.
  */
 
+/** @typedef {{ useCaseSlug?: string, useCaseLabel?: string, track?: string, specTier?: string, reasonPlain?: string, specSummary?: object, productTag?: string, softwareRecommendations?: readonly object[], isActive?: boolean }} RuleInput */
+
+// Fields a client is allowed to set. shopId/id/createdAt/updatedAt are
+// server-owned — never trust a client payload for those, even though the
+// route handlers don't currently forward them either (defense in depth).
+/** @type {(keyof RuleInput)[]} */
+const WRITABLE_FIELDS = [
+  "useCaseSlug",
+  "useCaseLabel",
+  "track",
+  "specTier",
+  "reasonPlain",
+  "specSummary",
+  "productTag",
+  "softwareRecommendations",
+  "isActive",
+];
+
+/**
+ * Filters a client payload down to the writable field set. The return type
+ * is intentionally loose (Object.fromEntries can't preserve per-key literal
+ * types) — the real safety net is runtime, not compile-time: the route's
+ * validateRulePayload requires the right fields to be present, and MySQL's
+ * own enum columns (track, specTier) reject invalid values as a backstop.
+ * @param {RuleInput} data
+ * @returns {any}
+ */
+function pickWritableFields(data) {
+  return Object.fromEntries(
+    WRITABLE_FIELDS.filter((field) => data[field] !== undefined).map((field) => [field, data[field]])
+  );
+}
+
+/**
+ * @param {string} shopId
+ * @param {{ includeInactive?: boolean }} [options]
+ */
 export async function listRules(shopId, { includeInactive = false } = {}) {
   const conditions = includeInactive
     ? eq(rules.shopId, shopId)
@@ -18,6 +55,10 @@ export async function listRules(shopId, { includeInactive = false } = {}) {
   return db.select().from(rules).where(conditions).orderBy(rules.useCaseLabel);
 }
 
+/**
+ * @param {string} shopId
+ * @param {number} id
+ */
 export async function getRule(shopId, id) {
   const [row] = await db
     .select()
@@ -26,9 +67,19 @@ export async function getRule(shopId, id) {
   return row;
 }
 
+/**
+ * @param {string} shopId
+ * @param {RuleInput} data
+ * @param {string | null} [actor]
+ */
 export async function createRule(shopId, data, actor = null) {
   return db.transaction(async (tx) => {
-    const [result] = await tx.insert(rules).values({ ...data, shopId });
+    // pickWritableFields' return type can't statically prove it matches the
+    // schema's strict insert shape (see its own comment) — the runtime
+    // allowlist + validateRulePayload + MySQL's enum columns are the actual
+    // guardrails here, so this cast is a deliberate, narrow escape hatch.
+    const insertValues = /** @type {any} */ ({ ...pickWritableFields(data), shopId });
+    const [result] = await tx.insert(rules).values(insertValues);
     const insertId = result.insertId;
 
     const [created] = await tx.select().from(rules).where(eq(rules.id, insertId));
@@ -47,6 +98,12 @@ export async function createRule(shopId, data, actor = null) {
   });
 }
 
+/**
+ * @param {string} shopId
+ * @param {number} id
+ * @param {RuleInput} data
+ * @param {string | null} [actor]
+ */
 export async function updateRule(shopId, id, data, actor = null) {
   return db.transaction(async (tx) => {
     const [before] = await tx
@@ -57,7 +114,7 @@ export async function updateRule(shopId, id, data, actor = null) {
 
     await tx
       .update(rules)
-      .set(data)
+      .set(pickWritableFields(data))
       .where(and(eq(rules.id, id), eq(rules.shopId, shopId)));
 
     const [after] = await tx.select().from(rules).where(eq(rules.id, id));
@@ -76,6 +133,11 @@ export async function updateRule(shopId, id, data, actor = null) {
   });
 }
 
+/**
+ * @param {string} shopId
+ * @param {number} id
+ * @param {string | null} [actor]
+ */
 export async function deleteRule(shopId, id, actor = null) {
   return db.transaction(async (tx) => {
     const [before] = await tx
@@ -103,6 +165,10 @@ export async function deleteRule(shopId, id, actor = null) {
   });
 }
 
+/**
+ * @param {string} shopId
+ * @param {{ ruleId?: number, action?: "create" | "update" | "delete", limit?: number, offset?: number }} [options]
+ */
 export async function listActivityLog(shopId, { ruleId, action, limit = 50, offset = 0 } = {}) {
   const conditions = [eq(activityLog.shopId, shopId)];
   if (ruleId) conditions.push(eq(activityLog.ruleId, ruleId));

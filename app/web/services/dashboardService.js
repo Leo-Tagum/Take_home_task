@@ -8,7 +8,10 @@ import { listActivityLog } from "./rulesService.js";
 const RECENT_ACTIVITY_LIMIT = 10;
 const EDITED_RECENTLY_DAYS = 30;
 
-/** Rules-coverage overview for the admin dashboard (Part 2 "Dashboard" requirement). */
+/**
+ * Rules-coverage overview for the admin dashboard (Part 2 "Dashboard" requirement).
+ * @param {string} shopId
+ */
 export async function getDashboardSummary(shopId) {
   const [{ activeCount }] = await db
     .select({ activeCount: count() })

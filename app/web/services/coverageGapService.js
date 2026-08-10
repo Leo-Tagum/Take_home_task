@@ -12,6 +12,7 @@ const STALE_AFTER_DAYS = 90;
  * gets nothing back), and active rules nobody has revisited in a while
  * ("stale" — may no longer reflect current hardware/software). Both are
  * derived queries against `rules`, no separate table needed.
+ * @param {string} shopId
  */
 export async function getCoverageGaps(shopId) {
   const activeRules = await db

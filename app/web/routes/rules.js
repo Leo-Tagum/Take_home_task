@@ -19,6 +19,7 @@ const REQUIRED_FIELDS = [
   "softwareRecommendations",
 ];
 
+/** @param {Record<string, unknown>} body */
 function validateRulePayload(body) {
   const missing = REQUIRED_FIELDS.filter((field) => body[field] === undefined || body[field] === null || body[field] === "");
   if (missing.length > 0) {
@@ -27,6 +28,7 @@ function validateRulePayload(body) {
   return null;
 }
 
+/** @param {import("express").Response} res */
 function shopIdFromSession(res) {
   return res.locals.shopify.session.id;
 }
