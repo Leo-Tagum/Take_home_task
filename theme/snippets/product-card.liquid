@@ -16,6 +16,14 @@
   assign benefit_line = product.metafields.clearspec.benefit_line
 
   # `category:` tag drives the My Setup slot this product fills in (Task 5).
+  # Only one of the drawer's 6 fixed slots (snippets/setup-drawer.liquid) is
+  # a real "Add to My Setup" target — a component tagged e.g. `category:gpu`
+  # (task10.md 10.3's hero GPU/RAM/SSD) falls outside that list, and
+  # my-setup.js's handleAdd() silently no-ops on an unknown category, so
+  # without this check the button would render enabled but do nothing on
+  # click. Treating an unrecognized category as blank routes it through the
+  # same `category == blank` disabled state below instead.
+  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
   assign category = ''
   # `budget:` tag lets Task 4's quiz JS filter fetched cards client-side —
   # stamped as data-budget below since the quiz results are never rendered
@@ -23,7 +31,10 @@
   assign budget = ''
   for tag in product.tags
     if tag contains 'category:'
-      assign category = tag | remove_first: 'category:' | strip
+      assign tag_category = tag | remove_first: 'category:' | strip
+      if setup_categories contains tag_category
+        assign category = tag_category
+      endif
     endif
     if tag contains 'budget:'
       assign budget = tag | remove_first: 'budget:' | strip

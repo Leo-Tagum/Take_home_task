@@ -15,10 +15,18 @@
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
 
+  # See snippets/product-card.liquid for why an unrecognized category (e.g.
+  # a hero GPU/RAM/SSD component, task10.md 10.3) falls back to blank here
+  # instead of enabling an "Add to My Setup" button that would silently
+  # no-op — the drawer only has these 6 slots (setup-drawer.liquid).
+  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
   assign category = ''
   for tag in product.tags
     if tag contains 'category:'
-      assign category = tag | remove_first: 'category:' | strip
+      assign tag_category = tag | remove_first: 'category:' | strip
+      if setup_categories contains tag_category
+        assign category = tag_category
+      endif
     endif
   endfor
 -%}
