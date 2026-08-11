@@ -1,4 +1,5 @@
 // @ts-check
+import "dotenv/config"; // loads app/web/.env (DATABASE_URL) — must run before ./shopify.js -> ./db/index.js
 import { join } from "path";
 import { readFileSync } from "fs";
 import express from "express";
@@ -7,6 +8,9 @@ import serveStatic from "serve-static";
 import shopify from "./shopify.js";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
+import { upsertShop } from "./lib/shops.js";
+import apiRouter from "./routes/index.js";
+import { asyncHandler, errorHandler } from "./lib/errors.js";
 
 const PORT = parseInt(
   process.env.BACKEND_PORT || process.env.PORT || "3000",
@@ -25,6 +29,17 @@ app.get(shopify.config.auth.path, shopify.auth.begin());
 app.get(
   shopify.config.auth.callbackPath,
   shopify.auth.callback(),
+  async (req, res, next) => {
+    // Task 7.3: on successful auth, upsert the `shops` row (id/domain/token
+    // — the cheap lookup table API routes use instead of joining sessions).
+    try {
+      const session = res.locals.shopify.session;
+      await upsertShop(session.shop, session.accessToken ?? "");
+      next();
+    } catch (error) {
+      next(error);
+    }
+  },
   shopify.redirectToShopifyOrAppRoot()
 );
 app.post(
@@ -39,12 +54,14 @@ app.use("/api/*", shopify.validateAuthenticatedSession());
 
 app.use(express.json());
 
-app.get("/api/products/count", async (_req, res) => {
-  const client = new shopify.api.clients.Graphql({
-    session: res.locals.shopify.session,
-  });
+app.get(
+  "/api/products/count",
+  asyncHandler(async (_req, res) => {
+    const client = new shopify.api.clients.Graphql({
+      session: res.locals.shopify.session,
+    });
 
-  const countData = await client.request(`
+    const countData = await client.request(`
     query shopifyProductCount {
       productsCount {
         count
@@ -52,8 +69,9 @@ app.get("/api/products/count", async (_req, res) => {
     }
   `);
 
-  res.status(200).send({ count: countData.data.productsCount.count });
-});
+    res.status(200).send({ count: countData.data.productsCount.count });
+  })
+);
 
 app.post("/api/products", async (_req, res) => {
   let status = 200;
@@ -69,6 +87,9 @@ app.post("/api/products", async (_req, res) => {
   res.status(status).send({ success: status === 200, error });
 });
 
+// Task 7.4 — Persona Manager API (personas, translations, activity, dashboard)
+app.use("/api", apiRouter);
+
 app.use(shopify.cspHeaders());
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
@@ -82,5 +103,9 @@ app.use("/*", shopify.ensureInstalledOnShop(), async (_req, res, _next) => {
         .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "")
     );
 });
+
+// Task 7.5 — central error handler: no unhandled rejections reach the client
+// as a raw stack trace; every asyncHandler-wrapped route funnels here.
+app.use(errorHandler);
 
 app.listen(PORT);
