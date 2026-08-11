@@ -1,0 +1,132 @@
+/* Homepage hero — first statement on the page, distinct from the quiz
+   section (quiz.css) directly below it. Colors/type reuse Dawn's RGB
+   custom-property system, same convention as the other custom sections. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+@media screen and (max-width: 989px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.hero__heading {
+  font-size: calc(var(--font-heading-scale) * 3.4rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0 0 1.25rem;
+}
+
+@media screen and (min-width: 990px) {
+  .hero__heading {
+    font-size: calc(var(--font-heading-scale) * 4.4rem);
+  }
+}
+
+.hero__subheading {
+  max-width: 34rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: rgba(var(--color-foreground), 0.75);
+  margin: 0 0 2rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero__statement {
+  font-size: 0.85rem;
+  color: rgba(var(--color-foreground), 0.6);
+  margin: 0;
+}
+
+.hero__media {
+  position: relative;
+}
+
+.hero__media-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.hero__media-placeholder {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: rgba(var(--color-foreground), 0.06);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+/* Technical annotations — small callouts floating over the product image,
+   the "premium industrial design" detail called for in the brief. Position
+   is a merchant-editable corner (block setting), not free-form coordinates,
+   so callouts can never end up overlapping or off-image. */
+.hero__annotation {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(50% - 1rem);
+}
+
+.hero__annotation--top-left,
+.hero__annotation--top-right {
+  top: 1.25rem;
+}
+
+.hero__annotation--bottom-left,
+.hero__annotation--bottom-right {
+  bottom: 1.25rem;
+}
+
+.hero__annotation--top-left,
+.hero__annotation--bottom-left {
+  left: 1.25rem;
+}
+
+.hero__annotation--top-right,
+.hero__annotation--bottom-right {
+  right: 1.25rem;
+  flex-direction: row-reverse;
+}
+
+.hero__annotation-dot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgb(var(--color-button));
+  box-shadow: 0 0 0 4px rgba(var(--color-button), 0.18);
+}
+
+.hero__annotation-label {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(var(--color-background));
+  border: 1px solid rgba(var(--color-foreground), 0.12);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 749px) {
+  .hero__annotation-label {
+    font-size: 0.68rem;
+    padding: 0.3rem 0.6rem;
+  }
+}

@@ -9,6 +9,41 @@
  */
 {
   "sections": {
+    "hero": {
+      "type": "hero",
+      "blocks": {
+        "gpu": {
+          "type": "annotation",
+          "settings": {
+            "label": "RTX-class graphics",
+            "position": "top-right"
+          }
+        },
+        "memory": {
+          "type": "annotation",
+          "settings": {
+            "label": "32GB memory",
+            "position": "bottom-left"
+          }
+        }
+      },
+      "block_order": [
+        "gpu",
+        "memory"
+      ],
+      "settings": {
+        "heading": "Build for what you do.",
+        "subheading": "PurposeBuilt computers are configured around your work—not a wall of specifications.",
+        "primary_cta_label": "Find My Build →",
+        "primary_cta_link": "#use-case-quiz",
+        "secondary_cta_label": "Browse Computers",
+        "secondary_cta_link": "shopify://collections/all",
+        "supporting_statement": "Choose your use case. Get a recommended build. Understand why.",
+        "color_scheme": "scheme-2",
+        "padding_top": 56,
+        "padding_bottom": 40
+      }
+    },
     "use_case_quiz": {
       "type": "use-case-quiz",
       "settings": {
@@ -114,6 +149,7 @@
     }
   },
   "order": [
+    "hero",
     "use_case_quiz",
     "software_spotlight",
     "spec_tier_explainer"
