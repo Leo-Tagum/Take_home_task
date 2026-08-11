@@ -2,9 +2,35 @@
    Colors/type reuse Dawn's existing RGB custom-property system so the brand
    pass (editing settings_data.json) restyles this too, not a parallel system. */
 
+/* Full-viewport hero treatment: the quiz is the standout feature and the
+   first thing a visitor should act on, so it takes the whole screen on
+   load — "We don't just sell hardware" and everything after it stays below
+   the fold until the visitor scrolls. 100svh (small viewport height) avoids
+   the iOS/Android address-bar jump that plain 100vh causes; the 100vh line
+   above it is just a fallback for browsers that don't support svh yet. */
+#use-case-quiz {
+  min-height: 90vh;
+  min-height: 90svh;
+  display: flex;
+  align-items: center;
+}
+
 .quiz__container {
-  max-width: 44rem;
   text-align: center;
+  margin: 0 auto;
+}
+
+/* Step indicator — same eyebrow treatment as the result screen's "For: ..."
+   line (.quiz-result__eyebrow) so intro and result read as one system. Also
+   gives the "you're one click from a tailored answer" nudge the single-
+   question flow otherwise lacks any signal of. */
+.quiz__step {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(var(--color-foreground), 0.55);
+  margin-bottom: 0.75rem;
 }
 
 .quiz__heading {
@@ -16,15 +42,81 @@
   margin-bottom: 2rem;
 }
 
+/* 3x2 on desktop, 2x3 on mobile — see APP_DECISIONS.md, "Results UX" for
+   why the accent stays track-based (not a per-persona palette): reusing the
+   same 5 track colors here means hovering a card previews the accent
+   you'll land on in the result screen, at zero extra design-system cost. */
 .quiz__options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+  text-align: left;
+}
+
+@media screen and (min-width: 750px) {
+  .quiz__options {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
 }
 
 .quiz__option {
-  min-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 2.25rem 1rem;
+  border: 1px solid rgba(var(--color-foreground), 0.12);
+  border-radius: 0.75rem;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  --quiz-track-accent: rgb(var(--color-button));
+  --quiz-track-accent-rgb: var(--color-button);
+}
+
+.quiz__option:hover,
+.quiz__option:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--quiz-track-accent);
+  box-shadow: 0 10px 22px -14px var(--quiz-track-accent);
+}
+
+.quiz__option:focus-visible {
+  outline: 2px solid var(--quiz-track-accent);
+  outline-offset: 2px;
+}
+
+.quiz__option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border-radius: 50%;
+  background: rgba(var(--quiz-track-accent-rgb), 0.14);
+  color: var(--quiz-track-accent);
+}
+
+.quiz__option-icon svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.quiz__option-label {
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.quiz__option-hint {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: rgba(var(--color-foreground), 0.65);
 }
 
 .quiz__result {
@@ -34,15 +126,23 @@
 }
 
 /* Track accent — a lightweight "feels tailored" touch without a second
-   design system (see APP_DECISIONS.md, "Results UX"). */
+   design system (see APP_DECISIONS.md, "Results UX"). One palette shared by
+   the intro cards (.quiz__option) and the result screen (.quiz__result) so
+   the color a card hints at on hover is the color the result actually
+   lands on. */
 .quiz__result[data-track] .quiz-result__tier {
   border-left: 4px solid var(--quiz-track-accent, rgb(var(--color-button)));
 }
-.quiz__result[data-track="creative"] { --quiz-track-accent: #b5679a; }
-.quiz__result[data-track="engineering"] { --quiz-track-accent: #4b7fc4; }
-.quiz__result[data-track="gaming"] { --quiz-track-accent: #4f9c63; }
-.quiz__result[data-track="business"] { --quiz-track-accent: #c99a3e; }
-.quiz__result[data-track="general"] { --quiz-track-accent: #8a8f98; }
+.quiz__option[data-track="creative"],
+.quiz__result[data-track="creative"] { --quiz-track-accent: #b5679a; --quiz-track-accent-rgb: 181, 103, 154; }
+.quiz__option[data-track="engineering"],
+.quiz__result[data-track="engineering"] { --quiz-track-accent: #4b7fc4; --quiz-track-accent-rgb: 75, 127, 196; }
+.quiz__option[data-track="gaming"],
+.quiz__result[data-track="gaming"] { --quiz-track-accent: #4f9c63; --quiz-track-accent-rgb: 79, 156, 99; }
+.quiz__option[data-track="business"],
+.quiz__result[data-track="business"] { --quiz-track-accent: #c99a3e; --quiz-track-accent-rgb: 201, 154, 62; }
+.quiz__option[data-track="general"],
+.quiz__result[data-track="general"] { --quiz-track-accent: #8a8f98; --quiz-track-accent-rgb: 138, 143, 152; }
 
 .quiz-result__eyebrow {
   text-transform: uppercase;

@@ -1,100 +1,121 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "use_case_quiz": {
-      "type": "use-case-quiz"
+      "type": "use-case-quiz",
+      "settings": {
+        "step_label": "Step 1 of 1 — Select your primary role",
+        "heading": "What will you be using it for?",
+        "subheading": "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing.",
+        "restart_label": "Start over",
+        "empty_state_text": "We're still setting up recommendations for this store — check back soon.",
+        "color_scheme": "",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
     },
     "software_spotlight": {
       "type": "software-spotlight",
       "blocks": {
-        "cad": { "type": "example", "settings": { "category": "Design & CAD", "names": "Revit, AutoCAD, SketchUp" } },
-        "dev": { "type": "example", "settings": { "category": "Dev tools", "names": "VS Code, Docker, Android Studio" } },
-        "everyday": { "type": "example", "settings": { "category": "Everyday", "names": "Google Workspace, Zoom, Canva" } }
-      },
-      "block_order": ["cad", "dev", "everyday"]
-    },
-    "spec_tier_explainer": {
-      "type": "spec-tier-explainer",
-      "blocks": {
-        "starter": { "type": "tier", "settings": { "name": "Starter", "description": "Smooth for everyday use — browsing, streaming, schoolwork.", "best_for": "Everyday tasks, no heavy software" } },
-        "balanced": { "type": "tier", "settings": { "name": "Balanced", "description": "Handles multitasking and lighter creative or dev work without slowdown.", "best_for": "Coding, light editing, multitasking" } },
-        "performance": { "type": "tier", "settings": { "name": "Performance", "description": "Built for demanding software — CAD, 3D rendering, video editing.", "best_for": "CAD, rendering, video work" } },
-        "pro": { "type": "tier", "settings": { "name": "Pro", "description": "The most headroom, for the heaviest workloads and largest projects.", "best_for": "Heavy simulation, large-scale production" } }
-      },
-      "block_order": ["starter", "balanced", "performance", "pro"]
-    },
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
+        "cad": {
+          "type": "example",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "category": "Design & CAD",
+            "names": "Revit, AutoCAD, SketchUp"
           }
         },
-        "button": {
-          "type": "buttons",
+        "dev": {
+          "type": "example",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "category": "Dev tools",
+            "names": "VS Code, Docker, Android Studio"
+          }
+        },
+        "everyday": {
+          "type": "example",
+          "settings": {
+            "category": "Everyday",
+            "names": "Google Workspace, Zoom, Canva"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "cad",
+        "dev",
+        "everyday"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "heading": "We don't just sell hardware",
+        "body": "Every recommendation includes the software that actually matters for what you're doing — not just the machine to run it on.",
+        "button_label": "Get your recommendation",
+        "button_link": "",
+        "color_scheme": "",
+        "padding_top": 48,
+        "padding_bottom": 48
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "spec_tier_explainer": {
+      "type": "spec-tier-explainer",
+      "blocks": {
+        "starter": {
+          "type": "tier",
+          "settings": {
+            "name": "Starter",
+            "description": "Smooth for everyday use — browsing, streaming, schoolwork.",
+            "best_for": "Everyday tasks, no heavy software"
+          }
+        },
+        "balanced": {
+          "type": "tier",
+          "settings": {
+            "name": "Balanced",
+            "description": "Handles multitasking and lighter creative or dev work without slowdown.",
+            "best_for": "Coding, light editing, multitasking"
+          }
+        },
+        "performance": {
+          "type": "tier",
+          "settings": {
+            "name": "Performance",
+            "description": "Built for demanding software — CAD, 3D rendering, video editing.",
+            "best_for": "CAD, rendering, video work"
+          }
+        },
+        "pro": {
+          "type": "tier",
+          "settings": {
+            "name": "Pro",
+            "description": "The most headroom, for the heaviest workloads and largest projects.",
+            "best_for": "Heavy simulation, large-scale production"
+          }
+        }
+      },
+      "block_order": [
+        "starter",
+        "balanced",
+        "performance",
+        "pro"
+      ],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "heading": "Four tiers, explained plainly",
+        "subheading": "No jargon — just what each tier is actually good for.",
+        "color_scheme": "",
+        "padding_top": 48,
+        "padding_bottom": 48
       }
     }
   },
   "order": [
     "use_case_quiz",
     "software_spotlight",
-    "spec_tier_explainer",
-    "image_banner",
-    "featured_collection"
+    "spec_tier_explainer"
   ]
 }
