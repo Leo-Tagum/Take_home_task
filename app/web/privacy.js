@@ -1,4 +1,5 @@
 import { DeliveryMethod } from "@shopify/shopify-api";
+import { deleteShop } from "./lib/shops.js";
 
 /**
  * @type {{[key: string]: import("@shopify/shopify-api").WebhookHandler}}
@@ -81,6 +82,13 @@ export default {
       //   "shop_id": 954889,
       //   "shop_domain": "{shop}.myshopify.com"
       // }
+      // Persona Manager has no per-customer data (personas/translations are
+      // shop-scoped merchant configuration, not shopper records — see
+      // APP_DECISIONS.md's "no customer accounts" decision), so this is the
+      // one mandatory webhook that actually needs to do something: erase
+      // this shop's row (and, via cascade, every persona/translation/
+      // activity-log row it owns) plus its OAuth sessions.
+      await deleteShop(payload.shop_domain);
     },
   },
 };

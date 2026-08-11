@@ -1,7 +1,7 @@
 // @ts-check
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { shops } from "../db/schema.js";
+import { sessions, shops } from "../db/schema.js";
 
 /**
  * Create or refresh the `shops` row for a shop on successful OAuth.
@@ -43,4 +43,22 @@ export async function getShopId(shopDomain, accessToken = "") {
     .where(eq(shops.shopDomain, shopDomain))
     .limit(1);
   return created.id;
+}
+
+/**
+ * Erase everything this app stored about a shop — the `SHOP_REDACT`
+ * mandatory compliance webhook (privacy.js), fired ~48h after uninstall.
+ * Two deletes, not one: `personas`, `spec_translations`, and `activity_log`
+ * all reference `shops.id` with `onDelete: "cascade"` (schema.js) — and
+ * `personas`' own cascade takes `persona_products` with it — so dropping the
+ * `shops` row handles those for free. `sessions` isn't FK-linked to `shops`
+ * (it's keyed by Shopify's own session id, not `shops.id`) and holds its own
+ * OAuth access token, so it needs an explicit delete by shop domain.
+ * A no-op (no error) if the shop was already deleted or never existed.
+ *
+ * @param {string} shopDomain
+ */
+export async function deleteShop(shopDomain) {
+  await db.delete(sessions).where(eq(sessions.shop, shopDomain));
+  await db.delete(shops).where(eq(shops.shopDomain, shopDomain));
 }
