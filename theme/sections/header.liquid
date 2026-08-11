@@ -1,8 +1,10 @@
 {% comment %}
-  Site header: wordmark + tagline, primary nav, cart, and the (not-yet-wired)
-  My Setup button. "Find your setup" and "Build a PC" point at pages built in
-  Tasks 4 and 6 — hardcoded here since those Shopify Pages don't exist until
-  then, but the handles are fixed so this keeps working once they do.
+  Site header: wordmark + tagline, primary nav, cart, and the My Setup
+  button (opens snippets/setup-drawer.liquid; wiring + count bubble live in
+  assets/my-setup.js, Task 5). "Find your setup" and "Build a PC" point at
+  pages built in Tasks 4 and 6 — hardcoded here since those Shopify Pages
+  don't exist until then, but the handles are fixed so this keeps working
+  once they do.
 {% endcomment %}
 
 <header class="site-header{% if section.settings.sticky %} site-header--sticky{% endif %}">
@@ -22,9 +24,9 @@
     </nav>
 
     <div class="site-header__actions">
-      {% comment %} TODO(Task 5): drop `disabled`, wire data-setup-open + a count bubble. {% endcomment %}
-      <button type="button" class="btn btn--ghost site-header__setup-btn" data-setup-open disabled aria-disabled="true">
+      <button type="button" class="btn btn--ghost site-header__setup-btn" data-setup-open>
         My Setup
+        <span class="site-header__setup-count" data-setup-count hidden>0</span>
       </button>
 
       {% comment %}
@@ -142,6 +144,25 @@
     font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1;
+  }
+
+  .site-header__setup-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.35em;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .site-header__setup-count[hidden] {
+    display: none;
   }
 
   @media (max-width: 700px) {

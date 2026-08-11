@@ -7,8 +7,11 @@
   case. Removing a line is a plain link (item.url_to_remove), never
   JS-dependent, per the task's "remove" being a distinct action from qty.
 
-  "Your setup so far" is a placeholder Task 5 fills in — this section just
-  needs to render `[data-setup-nudge]` with sane static copy today.
+  "Your setup so far" (`[data-setup-nudge]`) is populated by Task 5's
+  assets/my-setup.js, which reads the saved setup from localStorage plus
+  each line item's `data-category` (below) to say what the cart + saved
+  setup cover between them. The static copy here is the no-JS/no-storage
+  fallback — see design doc §4.
 {% endcomment %}
 
 {%- if cart.item_count > 0 -%}
@@ -18,7 +21,15 @@
     {%- form 'cart', cart -%}
       <ul class="cart-main__items">
         {%- for item in cart.items -%}
-          <li class="cart-main__item" data-line-item>
+          {%- liquid
+            assign item_category = ''
+            for tag in item.product.tags
+              if tag contains 'category:'
+                assign item_category = tag | remove_first: 'category:' | strip
+              endif
+            endfor
+          -%}
+          <li class="cart-main__item" data-line-item data-category="{{ item_category }}">
             <a class="cart-main__image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
               {%- if item.image -%}
                 <img
@@ -52,8 +63,8 @@
       </ul>
 
       <div class="cart-main__nudge" data-setup-nudge>
-        <p class="eyebrow">Your setup so far</p>
-        <p class="cart-main__nudge-text">
+        <p class="eyebrow" data-setup-nudge-eyebrow>Your setup so far</p>
+        <p class="cart-main__nudge-text" data-setup-nudge-text>
           Add items to My Setup around the site to see which parts of your setup — computer, monitor, keyboard, mouse, headset, webcam — this cart already covers.
         </p>
       </div>
@@ -170,6 +181,21 @@
     margin-top: 0.35rem;
     font-size: 0.9375rem;
     color: var(--color-ink);
+  }
+
+  .cart-main__nudge-text a {
+    font-weight: 600;
+  }
+
+  /* .setup-nudge__* are populated by assets/my-setup.js once it reads
+     localStorage + the cart's line items (Task 5's cart nudge). */
+  .setup-nudge__covered {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .setup-nudge__divider {
+    color: var(--color-ink-soft);
   }
 
   .cart-main__summary {

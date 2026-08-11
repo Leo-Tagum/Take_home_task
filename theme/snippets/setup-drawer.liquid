@@ -1,7 +1,64 @@
 {% comment %}
-  Placeholder mount point for the "My Setup" drawer, built in Task 5.
+  "My Setup" — a localStorage-only saved-items checklist (design doc §2,
+  "My Setup (light profile)"). Six fixed category slots; no accounts, no
+  backend. Rendered once here from layout/theme.liquid so every page has
+  one drawer instance, opened from the header's [data-setup-open] button
+  (sections/header.liquid).
 
-  Rendered once per page from layout/theme.liquid so the header's "My Setup"
-  button (sections/header.liquid) has a drawer to open once it's wired up.
-  Intentionally empty until then — no markup, no styles, nothing to open.
+  Liquid's job is limited to the drawer's *shape* and the six slots'
+  keys/labels (the single source of truth assets/my-setup.js reads back
+  off the data-setup-slot(-label) attributes below) — every slot's
+  *content* (filled product vs. empty "see options" state) is written by
+  renderDrawer() in that file, driven entirely by localStorage. That's
+  deliberate: the persona used for the "see options" link only exists in
+  localStorage (Task 4's quiz), so Liquid could never render a correct
+  link server-side anyway.
+
+  No {% stylesheet %} block here on purpose, same reasoning as
+  snippets/product-card.liquid: cascading CSS only ships to pages that
+  render a section/snippet server-side, but this drawer's markup is
+  static shell either way — its rules live in assets/base.css under
+  "My Setup drawer" instead, alongside the shared .btn/.card primitives.
+
+  Built on a native <dialog> instead of a hand-rolled overlay + focus
+  trap: Esc-to-close, focus containment, and the ::backdrop dimmer all
+  come free from showModal(). The brief "peek" nudge that plays on every
+  Add (assets/my-setup.js) reuses the same element non-modally via
+  .show() instead — see that file for why it manages its own scroll lock
+  rather than reusing critical.css's dialog[scroll-lock] helper.
 {% endcomment %}
+
+{%- liquid
+  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
+  assign setup_labels = 'Computer,Monitor,Keyboard,Mouse,Headset,Webcam' | split: ','
+-%}
+
+<dialog class="setup-drawer" data-setup-drawer aria-labelledby="setup-drawer-title">
+  <div class="setup-drawer__header">
+    <div>
+      <h2 id="setup-drawer-title" class="setup-drawer__title">My Setup</h2>
+      <p class="setup-drawer__progress" data-setup-progress>0 of {{ setup_categories.size }} covered</p>
+    </div>
+    <button type="button" class="setup-drawer__close" data-setup-close aria-label="Close My Setup">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <ul class="setup-drawer__list">
+    {%- for category in setup_categories -%}
+      <li
+        class="setup-drawer__slot"
+        data-setup-slot="{{ category }}"
+        data-setup-slot-label="{{ setup_labels[forloop.index0] }}"
+      ></li>
+    {%- endfor -%}
+  </ul>
+
+  <div class="setup-drawer__footer">
+    <button type="button" class="setup-drawer__clear" data-setup-clear>Clear setup</button>
+  </div>
+</dialog>
+
+<div class="setup-toast" data-setup-toast role="status" aria-live="polite" hidden></div>
+
+<script src="{{ 'my-setup.js' | asset_url }}" defer></script>

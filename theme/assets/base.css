@@ -459,3 +459,269 @@ a:hover {
   color: var(--color-ink-soft);
   max-width: 32rem;
 }
+
+/* ==========================================================================
+   My Setup drawer — snippets/setup-drawer.liquid + assets/my-setup.js.
+   Lives here rather than a {% stylesheet %} block for the same reason as
+   the product card above: this is a snippet, not a section.
+
+   Built on a native <dialog>. Only `display` needs to be scoped to
+   `[open]` — every other declaration on the bare `.setup-drawer` selector
+   is inert while the UA's `dialog:not([open]) { display: none }` default
+   stands (an author rule can't beat that default just by being more
+   specific; it has to not contest `display` at all while closed).
+   ========================================================================== */
+
+.setup-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 70;
+  width: min(24rem, 100vw);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateX(100%);
+  transition: transform 0.35s var(--ease);
+}
+
+.setup-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.setup-drawer::backdrop {
+  background-color: rgba(22, 24, 29, 0.45);
+}
+
+.setup-drawer.is-open {
+  transform: translateX(0);
+}
+
+/* The "brief peek" on every Add (assets/my-setup.js) shows just enough
+   of the drawer's edge to register as "something changed" without fully
+   opening — a lighter touch than the toast alone. */
+.setup-drawer.is-peeking {
+  transform: translateX(calc(100% - 5.5rem));
+}
+
+.setup-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.setup-drawer__title {
+  font-size: 1.125rem;
+}
+
+.setup-drawer__progress {
+  margin-top: 0.2rem;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+}
+
+.setup-drawer__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-soft);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.setup-drawer__close:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.setup-drawer__list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.setup-drawer__slot {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.setup-drawer__slot-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.setup-drawer__slot-body.is-empty {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.setup-drawer__slot-thumb {
+  flex-shrink: 0;
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--color-accent-soft);
+}
+
+.setup-drawer__slot-thumb img,
+.setup-drawer__slot-thumb--placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.setup-drawer__slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.setup-drawer__slot-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.setup-drawer__slot-title {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setup-drawer__slot-title:hover {
+  color: var(--color-accent);
+}
+
+.setup-drawer__slot-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.setup-drawer__slot-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.setup-drawer__slot-remove:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.setup-drawer__footer {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.setup-drawer__clear {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.setup-drawer__clear:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 480px) {
+  .setup-drawer {
+    width: 100vw;
+  }
+}
+
+/* Confirmation toast for "Added your monitor" / "Swapped your monitor" —
+   sits above the drawer (which may be peeking at the same z-index tier)
+   and outside its <dialog> so it's never subject to top-layer clipping
+   when the drawer is fully (modally) open. */
+.setup-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-3);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75em 1.25em;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-card-hover);
+  transform: translate(-50%, 0.5rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+.setup-toast[hidden] {
+  display: none;
+}
+
+.setup-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* Body scroll lock while the drawer is modally open — managed directly
+   by assets/my-setup.js (not critical.css's shared dialog[scroll-lock]
+   hook) because the drawer's non-modal "peek" state also sets [open],
+   and that state should never lock scroll. */
+html.setup-drawer-locked {
+  overflow: hidden;
+}
+
+/* localStorage unavailable → every My Setup trigger hides itself, site
+   unaffected (design doc §4). Covers buttons that don't exist yet too
+   (e.g. quiz results cards fetched later), since it's a selector rule,
+   not a one-time DOM query. */
+.no-setup-storage [data-setup-add],
+.no-setup-storage [data-setup-open] {
+  display: none !important;
+}
