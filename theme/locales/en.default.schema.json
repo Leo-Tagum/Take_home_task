@@ -34,6 +34,7 @@
     "typography": "Typography"
   },
   "labels": {
+    "accent_color": "Accent color",
     "alignment": "Alignment",
     "background": "Background",
     "foreground": "Foreground",
@@ -47,8 +48,12 @@
     "page_margin": "Page margin",
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
+    "show_newsletter": "Show newsletter signup",
+    "newsletter_heading": "Newsletter heading",
+    "sticky_header": "Sticky header",
     "text_style": "Text style",
-    "text": "Text"
+    "text": "Text",
+    "trust_line": "Trust line"
   },
   "options": {
     "alignment": {

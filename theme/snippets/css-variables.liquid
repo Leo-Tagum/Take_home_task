@@ -14,5 +14,8 @@
     --color-background: {{ settings.background_color }};
     --color-foreground: {{ settings.foreground_color }};
     --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+
+    {% # Overrides the static default in assets/base.css — this file loads after it. %}
+    --color-accent: {{ settings.accent_color }};
   }
 {% endstyle %}

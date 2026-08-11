@@ -1,0 +1,34 @@
+{% doc %}
+  Maps a `persona:` product tag to its plain-English badge label. Keep this
+  the single source of truth for persona copy — the quiz (Task 4) and the
+  hotspot explorer (Task 6) should render badges through this snippet too
+  instead of hardcoding labels a second time.
+
+  @param {string} tag - The full tag, e.g. "persona:architect"
+
+  @example
+  {% render 'persona-label', tag: tag %}
+{% enddoc %}
+
+{%- liquid
+  assign key = tag | remove_first: 'persona:' | strip
+
+  case key
+    when 'architect'
+      assign label = 'Architecture'
+    when 'video-editor'
+      assign label = 'Video editing'
+    when 'student'
+      assign label = 'Everyday use'
+    when 'teacher'
+      assign label = 'Teaching'
+    when 'gamer'
+      assign label = 'Gaming'
+    when 'beginner'
+      assign label = 'First build'
+    else
+      # Unknown persona slug — still render something readable instead of a raw tag.
+      assign label = key | replace: '-', ' ' | capitalize
+  endcase
+-%}
+{{- label -}}

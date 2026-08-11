@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
-    {% # Inlined CSS Variables %}
+    {% comment %}
+      Stylesheet load order is deliberate: critical.css (reset + section-grid
+      utility) → base.css (Clearspec design tokens + system) → css-variables
+      (merchant theme-setting overrides, e.g. accent color). Each later file
+      wins the cascade for anything it re-declares, so settings always beat
+      our defaults, and our defaults always beat the skeleton's.
+    {% endcomment %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
     {% render 'css-variables' %}
 
     {% comment %}
@@ -17,9 +25,6 @@
       {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
     {% endunless %}
 
-    {% # Load and preload the critical CSS %}
-    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
-
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
 
@@ -32,5 +37,10 @@
     {{ content_for_layout }}
 
     {% sections 'footer-group' %}
+
+    {% # Placeholder mount point — built out in Task 5 %}
+    {% render 'setup-drawer' %}
+
+    <script src="{{ 'global.js' | asset_url }}" defer></script>
   </body>
 </html>

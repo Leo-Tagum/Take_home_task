@@ -1,39 +1,136 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+{% comment %}
+  Site footer: trust line, wordmark + copyright, nav menu, and a decorative
+  (non-functional) newsletter field. No JS on this page — it's a plain div,
+  not a <form>, so there's nothing to wire or accidentally submit.
+{% endcomment %}
+
+<footer class="site-footer">
+  {% if section.settings.trust_line != blank %}
+    <p class="site-footer__trust">{{ section.settings.trust_line }}</p>
+  {% endif %}
+
+  <div class="site-footer__row">
+    <div class="site-footer__brand">
+      <span class="site-footer__wordmark">Clearspec</span>
+      <p class="site-footer__copyright">
+        &copy;
+        {{ 'now' | date: '%Y' }}
+        {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+      </p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if section.settings.show_newsletter %}
+      <div class="site-footer__newsletter">
+        <label for="footer-newsletter-email">{{ section.settings.newsletter_heading }}</label>
+        <div class="site-footer__newsletter-row">
+          <input type="email" id="footer-newsletter-email" placeholder="you@email.com" autocomplete="email">
+          <button type="button" class="btn btn--ghost">Sign up</button>
+        </div>
+      </div>
+    {% endif %}
   </div>
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
-
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
+  {% if section.settings.show_payment_icons %}
+    <div class="site-footer__payment">
       {% for type in shop.enabled_payment_types %}
         {{ type | payment_type_svg_tag }}
       {% endfor %}
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
 </footer>
 
 {% stylesheet %}
-  footer {
+  .site-footer {
     display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-footer__trust {
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .site-footer__row {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 2rem;
+    gap: var(--space-3);
   }
-  footer a {
-    text-decoration: none;
-    color: var(--color-foreground);
+
+  .site-footer__brand {
+    max-width: 24rem;
   }
-  footer .footer__links,
-  footer .footer__payment {
+
+  .site-footer__wordmark {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .site-footer__copyright {
+    margin-top: var(--space-1);
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .site-footer__copyright a {
+    color: inherit;
+  }
+
+  .site-footer__nav {
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .site-footer__nav a {
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--color-accent);
+  }
+
+  .site-footer__newsletter label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .site-footer__newsletter-row {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .site-footer__newsletter-row input {
+    min-width: 0;
+    padding: 0.6em 0.9em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .site-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
 {% endstylesheet %}
 
@@ -44,7 +141,26 @@
     {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "default": "footer"
+    },
+    {
+      "type": "text",
+      "id": "trust_line",
+      "label": "t:labels.trust_line",
+      "default": "Real advice · 30-day returns · Humans on chat"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "t:labels.show_newsletter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:labels.newsletter_heading",
+      "default": "Get plain-English buying tips, once in a while"
     },
     {
       "type": "checkbox",

@@ -1,0 +1,173 @@
+{% doc %}
+  Renders one product as a card: image, title, price, an optional
+  plain-English benefit line, persona badges, and an "Add to My Setup"
+  button. Every grid in the theme (featured products, collection, quiz
+  results) reuses this snippet instead of hand-rolling its own markup.
+
+  @param {product} product - The product to render
+
+  @example
+  {% render 'product-card', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign image = product.featured_image
+  assign widths = '360,540,720,900' | split: ','
+  assign benefit_line = product.metafields.clearspec.benefit_line
+
+  # `category:` tag drives the My Setup slot this product fills in (Task 5).
+  assign category = ''
+  for tag in product.tags
+    if tag contains 'category:'
+      assign category = tag | remove_first: 'category:' | strip
+    endif
+  endfor
+-%}
+
+{%- capture badges -%}
+  {%- for tag in product.tags -%}
+    {%- if tag contains 'persona:' -%}
+      <span class="badge">{% render 'persona-label', tag: tag %}</span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<div class="card product-card">
+  <a class="product-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if image -%}
+      <img
+        class="product-card__image"
+        src="{{ image | image_url: width: 540 }}"
+        srcset="
+          {%- for w in widths -%}
+            {{ image | image_url: width: w }} {{ w }}w{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        "
+        sizes="(min-width: 992px) 25vw, (min-width: 600px) 33vw, 50vw"
+        width="{{ image.width }}"
+        height="{{ image.height }}"
+        alt=""
+        loading="lazy"
+      >
+    {%- else -%}
+      <div class="product-card__image product-card__image--placeholder"></div>
+    {%- endif -%}
+  </a>
+
+  <div class="product-card__body">
+    {%- if badges != blank -%}
+      <div class="product-card__badges">{{ badges }}</div>
+    {%- endif -%}
+
+    <a class="product-card__title-link" href="{{ product.url }}">
+      <h3 class="product-card__title">{{ product.title }}</h3>
+    </a>
+
+    {%- if benefit_line != blank -%}
+      <p class="product-card__benefit">{{ benefit_line }}</p>
+    {%- endif -%}
+
+    <p class="product-card__price">
+      {{ product.price | money }}
+      {%- if product.compare_at_price > product.price %}
+        <s class="product-card__price-compare">{{ product.compare_at_price | money }}</s>
+      {% endif -%}
+    </p>
+
+    <button
+      type="button"
+      class="btn btn--ghost product-card__setup-btn"
+      data-setup-add
+      data-category="{{ category }}"
+      data-handle="{{ product.handle }}"
+      data-title="{{ product.title | escape }}"
+      data-url="{{ product.url }}"
+      data-image="{{ image | image_url: width: 200 }}"
+      {%- if category == blank %}
+        disabled
+      {% endif %}
+    >
+      Add to My Setup
+    </button>
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-card {
+    height: 100%;
+  }
+
+  .product-card__media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-accent-soft);
+  }
+
+  .product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-card__image--placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    flex: 1;
+    padding: var(--space-2);
+  }
+
+  .product-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .product-card__title-link {
+    color: inherit;
+  }
+
+  .product-card__title-link:hover {
+    text-decoration: none;
+  }
+
+  .product-card__title-link:hover .product-card__title {
+    color: var(--color-accent);
+  }
+
+  .product-card__title {
+    font-size: 1rem;
+    line-height: 1.3;
+    transition: color 0.15s var(--ease);
+  }
+
+  .product-card__benefit {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .product-card__price {
+    margin-top: auto;
+    padding-top: var(--space-1);
+    font-weight: 600;
+  }
+
+  .product-card__price-compare {
+    margin-left: 0.4em;
+    color: var(--color-ink-soft);
+    font-weight: 400;
+    font-size: 0.875em;
+  }
+
+  .product-card__setup-btn {
+    width: 100%;
+    margin-top: var(--space-1);
+  }
+{% endstylesheet %}
