@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Homepage hero section, filling a gap the theme-pull surfaced
+
+1. **What I built:** `hero.liquid` + `section-hero.css` — the homepage hero the brief specifies (headline, subheading, dual CTAs, product image with technical-annotation callouts) — and wired it in as the first section on Home.
+
+2. **Why it works this way:** diffing the pulled `index.json` against its previous committed version showed Dawn's placeholder `image_banner`/`featured_collection` sections had been removed from the homepage in a prior customizer session, and nothing took their place — Home went straight into the quiz with no hero at all, missing a requirement the brief calls non-negotiable. Annotation callouts are a block type with a `label` + a 4-option corner `select`, not free-typed coordinates — keeps every possible merchant input rendering somewhere sane on the image rather than needing bounds-checking. The image itself is a plain `image_picker` with Dawn's own `placeholder_svg_tag` fallback, since `seed-storefront-catalog.js` creates products with no photography yet — a merchant uploading a real hero shot later is the expected finish, not something this session can fake.
+
+3. **To study further:** whether there's a way to have Shopify's theme-pull diff called out more visibly (e.g. a pre-push check comparing section `order` arrays between commits) so a customizer edit that silently drops a required section gets caught immediately instead of on the next full read-through.
+
+---
+
 ## Day 2 (deadline day) — Quiz option-card redesign, caught 3 self-contradicting CSS values
 
 1. **What I built:** redesigned the quiz's persona picker from plain text buttons into icon cards (bespoke SVG per persona, track-level fallback for anything unmapped), added a step indicator above the heading, and made the quiz section full-viewport-height on load so it reads as the storefront's lead feature rather than one section among several.
