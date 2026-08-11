@@ -47,7 +47,7 @@
     "use_case_quiz": {
       "type": "use-case-quiz",
       "settings": {
-        "step_label": "Step 1 of 1 — Select your primary role",
+        "step_label": "Use-Case Advisor",
         "heading": "What will you be using it for?",
         "subheading": "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing.",
         "restart_label": "Start over",

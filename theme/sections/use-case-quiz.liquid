@@ -25,12 +25,15 @@
 <div id="use-case-quiz" class="quiz color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
   <div class="page-width quiz__container">
     <div class="quiz__intro" data-quiz-step="intro">
-      <p class="quiz__step">{{ section.settings.step_label | default: "Step 1 of 1 — Select your primary role" }}</p>
-      <h2 class="quiz__heading">{{ section.settings.heading | default: "What will you be using it for?" }}</h2>
-      <p class="quiz__subheading">
-        {{ section.settings.subheading | default: "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing." }}
-      </p>
-      <div class="quiz__options" data-quiz-options aria-live="polite" role="group" aria-label="Use cases"></div>
+      <div class="quiz__intro-header">
+        <p class="quiz__eyebrow">{{ section.settings.step_label | default: "Use-Case Advisor" }}</p>
+        <h2 class="quiz__heading">{{ section.settings.heading | default: "What will you be using it for?" }}</h2>
+        <p class="quiz__subheading">
+          {{ section.settings.subheading | default: "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing." }}
+        </p>
+      </div>
+      <p class="quiz__paths-label" data-quiz-paths-label aria-hidden="true"></p>
+      <div class="quiz__paths" data-quiz-options aria-live="polite" role="group" aria-label="Use cases"></div>
     </div>
 
     <div class="quiz__result" data-quiz-step="result" hidden>
@@ -62,8 +65,8 @@
     {
       "type": "text",
       "id": "step_label",
-      "label": "Step indicator",
-      "default": "Step 1 of 1 — Select your primary role"
+      "label": "Eyebrow label",
+      "default": "Use-Case Advisor"
     },
     {
       "type": "text",
