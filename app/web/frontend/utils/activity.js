@@ -23,6 +23,26 @@ export function activityIconMeta(action) {
   return ACTION_META[action] ?? FALLBACK_META;
 }
 
+/** Polaris `Badge` `status` per action (task9.md 9.3's IndexTable action column). */
+const ACTION_BADGE_STATUS = {
+  created: "success",
+  updated: "info",
+  deleted: "critical",
+  synced: "new",
+  seeded: "attention",
+};
+
+/** @param {string} action */
+export function actionBadgeStatus(action) {
+  return ACTION_BADGE_STATUS[action];
+}
+
+/** Title-cased, underscore-free entity type for table cells ("persona_products" → "Persona products"). */
+export function formatEntityType(entityType) {
+  const words = entityType.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /**
  * Builds the plain-English summary line for one `activity_log` row —
  * "Assigned 3 products to Video Editor" rather than raw action/entity

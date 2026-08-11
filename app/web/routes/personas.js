@@ -7,6 +7,7 @@ import { personas, personaProducts } from "../db/schema.js";
 import { asyncHandler } from "../lib/errors.js";
 import { validateBody } from "../lib/validate.js";
 import { logActivity } from "../lib/activity.js";
+import { getProductSnapshots } from "../lib/product-cache.js";
 
 const router = Router();
 
@@ -26,7 +27,21 @@ const productAssignmentSchema = z.object({
   productTitle: z.string().trim().max(500).default(""),
   fitNote: z.string().trim().max(1000).default(""),
 });
-const productsReplaceSchema = z.array(productAssignmentSchema);
+// `persona_product_unique` (schema.js) is unique on (persona_id, product_gid)
+// — reject duplicate productGids here with a friendly message instead of
+// letting two assignments of the same product hit that constraint as a raw
+// 500 (same pattern as translationsReplaceSchema in routes/translations.js).
+const productsReplaceSchema = z.array(productAssignmentSchema).refine(
+  (rows) => {
+    const seen = new Set();
+    for (const row of rows) {
+      if (seen.has(row.productGid)) return false;
+      seen.add(row.productGid);
+    }
+    return true;
+  },
+  { message: "Each product can only be assigned once per persona." }
+);
 
 /** 6 Clearspec starter personas (design doc §1) with sensible budget ranges. */
 const STARTER_PERSONAS = [
@@ -107,10 +122,28 @@ router.get(
     const persona = await findPersonaOrNotFound(res, res.locals.shopId, req.params.id);
     if (!persona) return;
 
-    const products = await db
+    const assignments = await db
       .select()
       .from(personaProducts)
       .where(eq(personaProducts.personaId, persona.id));
+
+    // Price/thumbnail are never stored locally (same call dashboard.js makes
+    // for coverage math) — the editor's product list always shows live
+    // Shopify data instead of a snapshot that can drift out of date.
+    const snapshots = await getProductSnapshots(
+      res.locals.shopId,
+      res.locals.shopify.session,
+      assignments.map((a) => a.productGid)
+    );
+    const products = assignments.map((a) => {
+      const snapshot = snapshots.get(a.productGid);
+      return {
+        ...a,
+        price: snapshot?.price ?? null,
+        thumbnail: snapshot?.thumbnail ?? null,
+        available: snapshot?.available ?? null,
+      };
+    });
 
     res.json({ ...persona, products });
   })
@@ -120,6 +153,8 @@ router.post(
   "/personas",
   validateBody(personaCreateSchema),
   asyncHandler(async (req, res) => {
+    if (!validateBudgetRange(req.body.budgetMin, req.body.budgetMax, res)) return;
+
     const shopId = res.locals.shopId;
     const [{ insertId }] = await db.insert(personas).values({ shopId, ...req.body });
     const [created] = await db.select().from(personas).where(eq(personas.id, insertId));
@@ -158,6 +193,14 @@ router.patch(
   asyncHandler(async (req, res) => {
     const before = await findPersonaOrNotFound(res, res.locals.shopId, req.params.id);
     if (!before) return;
+
+    // PATCH bodies are partial (personaUpdateSchema.partial()), so budget
+    // bounds are checked against the *effective* range — before's value for
+    // whichever side wasn't sent in this request — not just the two fields
+    // that happen to be present.
+    const effectiveMin = req.body.budgetMin ?? before.budgetMin;
+    const effectiveMax = req.body.budgetMax ?? before.budgetMax;
+    if (!validateBudgetRange(effectiveMin, effectiveMax, res)) return;
 
     if (Object.keys(req.body).length > 0) {
       await db
@@ -199,6 +242,11 @@ router.put(
     const persona = await findPersonaOrNotFound(res, res.locals.shopId, req.params.id);
     if (!persona) return;
 
+    const before = await db
+      .select()
+      .from(personaProducts)
+      .where(eq(personaProducts.personaId, persona.id));
+
     await db.transaction(async (tx) => {
       await tx.delete(personaProducts).where(eq(personaProducts.personaId, persona.id));
       if (req.body.length > 0) {
@@ -215,6 +263,8 @@ router.put(
 
     await logActivity(res.locals.shopId, actorFor(res), "updated", "persona_products", String(persona.id), {
       count: products.length,
+      before,
+      after: products,
     });
     res.json(products);
   })
@@ -223,6 +273,25 @@ router.put(
 /** Shop domain — offline sessions have no user name (task7.md 7.4). */
 function actorFor(res) {
   return res.locals.shopify.session.shop;
+}
+
+/**
+ * Cross-field check Zod's per-field schema can't express on its own (and
+ * that `personaUpdateSchema.partial()` rules out doing via `.refine()` —
+ * see the PATCH handler). Writes the 422 directly, in the same shape
+ * `lib/errors.js`'s Zod branch produces, so the frontend's one `ApiError`
+ * code path (utils/api.js) handles both identically.
+ * @returns {boolean} whether the range is valid
+ */
+function validateBudgetRange(budgetMin, budgetMax, res) {
+  if (budgetMin > budgetMax) {
+    res.status(422).json({
+      error: "Some fields need a second look.",
+      fields: { budgetMax: ["Budget max must be greater than or equal to budget min."] },
+    });
+    return false;
+  }
+  return true;
 }
 
 /** @returns {Promise<typeof personas.$inferSelect | null>} */

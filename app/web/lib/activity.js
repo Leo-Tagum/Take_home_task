@@ -1,5 +1,5 @@
 // @ts-check
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { activityLog } from "../db/schema.js";
 
@@ -27,16 +27,31 @@ export async function logActivity(shopId, actor, action, entityType, entityId, d
 
 /**
  * @param {number} shopId
- * @param {{ type?: string, limit?: number }} [options]
+ * @param {{ action?: string, entityType?: string, limit?: number, offset?: number }} [options]
+ * @returns {Promise<{ rows: (typeof activityLog.$inferSelect)[], total: number }>}
  */
-export async function listActivity(shopId, { type, limit = 50 } = {}) {
+export async function listActivity(shopId, { action, entityType, limit = 50, offset = 0 } = {}) {
   const conditions = [eq(activityLog.shopId, shopId)];
-  if (type) conditions.push(eq(activityLog.action, type));
+  if (action) conditions.push(eq(activityLog.action, action));
+  if (entityType) conditions.push(eq(activityLog.entityType, entityType));
 
-  return db
-    .select()
-    .from(activityLog)
-    .where(and(...conditions))
-    .orderBy(desc(activityLog.createdAt))
-    .limit(limit);
+  // Total alongside the page (not just `rows.length === limit`) is what lets
+  // the activity page's Pagination component render "1–50 of 214" and know
+  // whether `hasNext` — cheap enough at this table's scale to run every call
+  // rather than caching (task9.md 9.3: "pagination (50/page)").
+  const [rows, [{ total }]] = await Promise.all([
+    db
+      .select()
+      .from(activityLog)
+      .where(and(...conditions))
+      .orderBy(desc(activityLog.createdAt))
+      .limit(limit)
+      .offset(offset),
+    db
+      .select({ total: sql`count(*)`.mapWith(Number) })
+      .from(activityLog)
+      .where(and(...conditions)),
+  ]);
+
+  return { rows, total };
 }

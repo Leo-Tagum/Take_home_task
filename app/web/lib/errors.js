@@ -29,9 +29,15 @@ export function asyncHandler(fn) {
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, _req, res, _next) {
   if (err instanceof ZodError) {
+    // Per-field issues (e.g. a missing name) land in `fieldErrors`; whole-body
+    // `.refine()` checks (e.g. "no duplicate spec fields") have no single
+    // field to attach to and land in `formErrors` instead — surface that as
+    // the headline message when present, so those checks aren't silently
+    // dropped behind the generic copy.
+    const { formErrors, fieldErrors } = err.flatten();
     return res.status(422).json({
-      error: "Some fields need a second look.",
-      fields: err.flatten().fieldErrors,
+      error: formErrors[0] || "Some fields need a second look.",
+      fields: fieldErrors,
     });
   }
   if (err instanceof ShopifyApiError) {

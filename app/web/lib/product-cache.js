@@ -10,8 +10,10 @@ const PRODUCTS_QUERY = `
     nodes(ids: $ids) {
       ... on Product {
         id
+        title
         status
         totalInventory
+        featuredImage { url altText }
         priceRangeV2 { minVariantPrice { amount } }
       }
     }
@@ -19,13 +21,15 @@ const PRODUCTS_QUERY = `
 `;
 
 /**
- * @typedef {{ gid: string, price: number, status: string, available: boolean }} ProductSnapshot
+ * @typedef {{ gid: string, price: number, status: string, available: boolean, title: string, thumbnail: string | null }} ProductSnapshot
  */
 
 /**
- * Fetches price/status/stock for a set of product gids via Admin GraphQL
- * `nodes(ids:)`, cached per shop for 60s (design §3.4 — dashboard coverage
- * math shouldn't re-fetch Shopify on every render).
+ * Fetches price/status/stock/title/thumbnail for a set of product gids via
+ * Admin GraphQL `nodes(ids:)`, cached per shop for 60s (design §3.4 —
+ * dashboard coverage math shouldn't re-fetch Shopify on every render). Also
+ * backs the persona editor's product ResourceList (task9.md 9.1), which
+ * needs the same live price/thumbnail without a second query shape.
  *
  * @param {number} shopId
  * @param {import("@shopify/shopify-api").Session} session
@@ -52,7 +56,14 @@ export async function getProductSnapshots(shopId, session, gids) {
     const price = Number(node.priceRangeV2?.minVariantPrice?.amount ?? 0);
     const status = node.status ?? "DRAFT";
     const available = status === "ACTIVE" && node.totalInventory !== 0;
-    snapshots.set(node.id, { gid: node.id, price, status, available });
+    snapshots.set(node.id, {
+      gid: node.id,
+      price,
+      status,
+      available,
+      title: node.title ?? "",
+      thumbnail: node.featuredImage?.url ?? null,
+    });
   }
 
   cacheByShop.set(shopId, { at: Date.now(), data: snapshots });
