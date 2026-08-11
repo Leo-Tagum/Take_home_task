@@ -253,3 +253,121 @@ a:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-card-hover);
 }
+
+/* ==========================================================================
+   Product grid — shared by every section that lays out product-cards
+   (featured products, collection grid, quiz results in Task 4) so the grid
+   math lives in one place instead of being re-tuned per section.
+   ========================================================================== */
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+}
+
+/* ==========================================================================
+   Section head — eyebrow + heading + optional trailing action, reused by
+   home sections that introduce a block of content (featured products,
+   persona picker, trust strip).
+   ========================================================================== */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.section-head__title {
+  max-width: 42rem;
+}
+
+.section-head__subheading {
+  margin-top: var(--space-1);
+  color: var(--color-ink-soft);
+  max-width: 42rem;
+}
+
+/* ==========================================================================
+   Quantity stepper — snippets/quantity-input.liquid. Lives here (not in the
+   snippet's own stylesheet) because both the product page and the cart page
+   need it and neither should own the other's copy of this rule set.
+   ========================================================================== */
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.qty-stepper__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  border: none;
+  background: none;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.qty-stepper__btn:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.qty-stepper__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+  background: none;
+  color: var(--color-ink);
+}
+
+.qty-stepper__input {
+  width: 2.75rem;
+  border: none;
+  border-inline: 1px solid var(--color-border);
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-ink);
+  background-color: transparent;
+  -moz-appearance: textfield;
+}
+
+.qty-stepper__input::-webkit-outer-spin-button,
+.qty-stepper__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Empty state — collection with no matches, empty cart. A dead end with a
+   friendly voice and a way out, never a blank page (design doc §4).
+   ========================================================================== */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+}
+
+.empty-state__title {
+  max-width: 32rem;
+}
+
+.empty-state__text {
+  color: var(--color-ink-soft);
+  max-width: 32rem;
+}

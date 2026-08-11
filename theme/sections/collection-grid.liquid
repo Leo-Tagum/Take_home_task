@@ -1,0 +1,201 @@
+{% comment %}
+  Collection page: persona filter pills + paginated product grid.
+
+  Pill URLs use Shopify's built-in tag filtering (`/collections/<handle>/<tag>`)
+  rather than a custom filter UI — `{{ tag_value | handle }}` produces the
+  same handleized string Shopify uses server-side to match a product's raw
+  tag (e.g. "persona:architect" → "persona-architect"), so `collection.url`
+  + that handle is a correct, framework-native filter link with no app or
+  Storefront API filtering required. `collection.current_tags` tells us
+  which pill (if any) is active.
+
+  Progressive enhancement: if Task 4's quiz has written a persona slug to
+  localStorage under the key `clearspec:persona`, the matching pill gets a
+  "Recommended for you" chip. This section works identically without it —
+  the chip logic only ever adds to the DOM, never blocks rendering.
+{% endcomment %}
+
+{%- liquid
+  assign persona_slugs = 'beginner,architect,video-editor,student,teacher,gamer' | split: ','
+-%}
+
+<div class="collection-grid">
+  <div class="collection-grid__head">
+    <h1>{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}
+      <div class="collection-grid__description">{{ collection.description }}</div>
+    {%- endif -%}
+  </div>
+
+  <nav class="persona-filters" aria-label="Filter by persona">
+    <a href="{{ collection.url }}" class="persona-filter{% if current_tags == empty %} is-active{% endif %}">
+      All
+    </a>
+    {%- for slug in persona_slugs -%}
+      {%- assign tag_value = 'persona:' | append: slug -%}
+      <a
+        href="{{ collection.url }}/{{ tag_value | handle }}"
+        class="persona-filter{% if current_tags contains tag_value %} is-active{% endif %}"
+        data-persona-filter="{{ slug }}"
+      >
+        {% render 'persona-label', tag: tag_value %}
+        <span class="persona-filter__recommended" data-persona-recommended hidden>Recommended for you</span>
+      </a>
+    {%- endfor -%}
+  </nav>
+
+  {%- paginate collection.products by 12 -%}
+    {%- if collection.products.size > 0 -%}
+      <div class="product-grid">
+        {%- for product in collection.products -%}
+          {% render 'product-card', product: product %}
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        <div class="collection-grid__pagination">
+          {{ paginate | default_pagination }}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="empty-state">
+        <h2 class="empty-state__title">No matches here yet</h2>
+        <p class="empty-state__text">
+          That combination doesn't have products yet — browse everything we carry instead, or try another persona above.
+        </p>
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">Browse all computers</a>
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% stylesheet %}
+  .collection-grid {
+    padding-block: var(--space-4);
+  }
+
+  .collection-grid__head {
+    max-width: 46rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .collection-grid__description {
+    margin-top: var(--space-1);
+    color: var(--color-ink-soft);
+  }
+
+  .persona-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .persona-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5em 1em;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s var(--ease),
+      border-color 0.15s var(--ease),
+      color 0.15s var(--ease);
+  }
+
+  .persona-filter:hover {
+    text-decoration: none;
+    border-color: var(--color-accent);
+  }
+
+  .persona-filter.is-active {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .persona-filter__recommended {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2em 0.55em;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .persona-filter.is-active .persona-filter__recommended {
+    background-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .collection-grid__pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-4);
+  }
+
+  .collection-grid__pagination :is(a, span) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.5em;
+    margin-inline: 0.15em;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .collection-grid__pagination a:hover {
+    background-color: var(--color-accent-soft);
+    text-decoration: none;
+  }
+
+  .collection-grid__pagination .page.current {
+    background-color: var(--color-accent);
+    color: #fff;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var STORAGE_KEY = 'clearspec:persona';
+
+    function highlightRecommendedPill() {
+      var persona;
+      try {
+        persona = window.localStorage.getItem(STORAGE_KEY);
+      } catch (error) {
+        // localStorage unavailable (private mode, disabled storage, etc.) —
+        // fail quietly, the filter pills already work without this.
+        return;
+      }
+      if (!persona) return;
+
+      var pill = document.querySelector('[data-persona-filter="' + persona + '"]');
+      if (!pill || pill.classList.contains('is-active')) return;
+
+      var chip = pill.querySelector('[data-persona-recommended]');
+      if (chip) chip.hidden = false;
+    }
+
+    highlightRecommendedPill();
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.collection_grid",
+  "settings": []
+}
+{% endschema %}

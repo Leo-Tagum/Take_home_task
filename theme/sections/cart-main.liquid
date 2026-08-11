@@ -1,0 +1,309 @@
+{% comment %}
+  Cart page. The quantity stepper is wired two ways at once: the number
+  input has `name="updates[]"` inside a real `{% form 'cart' %}`, so
+  "Update cart" works with JS off; with JS on, +/- also fires a
+  `/cart/change.js` fetch and patches the line total, subtotal, and the
+  header's cart-count bubble in place — no reload needed for the common
+  case. Removing a line is a plain link (item.url_to_remove), never
+  JS-dependent, per the task's "remove" being a distinct action from qty.
+
+  "Your setup so far" is a placeholder Task 5 fills in — this section just
+  needs to render `[data-setup-nudge]` with sane static copy today.
+{% endcomment %}
+
+{%- if cart.item_count > 0 -%}
+  <div class="cart-main">
+    <h1>Your cart</h1>
+
+    {%- form 'cart', cart -%}
+      <ul class="cart-main__items">
+        {%- for item in cart.items -%}
+          <li class="cart-main__item" data-line-item>
+            <a class="cart-main__image" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+              {%- if item.image -%}
+                <img
+                  src="{{ item.image | image_url: width: 200 }}"
+                  width="{{ item.image.width }}"
+                  height="{{ item.image.height }}"
+                  alt=""
+                  loading="lazy"
+                >
+              {%- endif -%}
+            </a>
+
+            <div class="cart-main__details">
+              <a class="cart-main__title" href="{{ item.url }}">{{ item.product.title }}</a>
+              {%- unless item.variant.title == 'Default Title' -%}
+                <span class="cart-main__variant">{{ item.variant.title }}</span>
+              {%- endunless -%}
+              <span class="cart-main__unit-price">{{ item.original_price | money }} each</span>
+
+              <a class="cart-main__remove" href="{{ item.url_to_remove }}">Remove</a>
+            </div>
+
+            <div class="cart-main__qty">
+              {%- assign qty_input_id = 'cart-qty-' | append: forloop.index -%}
+              {% render 'quantity-input', name: 'updates[]', value: item.quantity, id: qty_input_id, line: forloop.index %}
+            </div>
+
+            <p class="cart-main__line-total" data-line-total>{{ item.final_line_price | money }}</p>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="cart-main__nudge" data-setup-nudge>
+        <p class="eyebrow">Your setup so far</p>
+        <p class="cart-main__nudge-text">
+          Add items to My Setup around the site to see which parts of your setup — computer, monitor, keyboard, mouse, headset, webcam — this cart already covers.
+        </p>
+      </div>
+
+      <div class="cart-main__summary">
+        <div class="cart-main__subtotal-row">
+          <span>Subtotal</span>
+          <span class="cart-main__subtotal" data-cart-subtotal>{{ cart.total_price | money }}</span>
+        </div>
+        <p class="cart-main__note">Shipping and taxes are calculated at checkout.</p>
+
+        <div class="cart-main__actions">
+          <button type="submit" class="btn btn--ghost cart-main__update">Update cart</button>
+          <button type="submit" name="checkout" class="btn btn--primary cart-main__checkout">Check out</button>
+        </div>
+      </div>
+    {%- endform -%}
+  </div>
+{%- else -%}
+  <div class="cart-main cart-main--empty">
+    <div class="empty-state">
+      <h1 class="empty-state__title">Your cart is empty</h1>
+      <p class="empty-state__text">
+        Not sure where to start? Answer a few quick questions and we'll point you at gear that fits what you actually do.
+      </p>
+      <a class="btn btn--primary" href="/pages/find-your-setup">Find your setup →</a>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .cart-main {
+    padding-block: var(--space-4);
+  }
+
+  .cart-main--empty {
+    padding-block: var(--space-5);
+  }
+
+  .cart-main__items {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin-top: var(--space-3);
+  }
+
+  .cart-main__item {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cart-main__image {
+    display: block;
+    width: 5rem;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background-color: var(--color-accent-soft);
+  }
+
+  .cart-main__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-main__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .cart-main__title {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .cart-main__variant,
+  .cart-main__unit-price {
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .cart-main__remove {
+    margin-top: 0.35rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    width: fit-content;
+  }
+
+  .cart-main__remove:hover {
+    color: var(--color-accent);
+  }
+
+  .cart-main__line-total {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .cart-main__nudge {
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background-color: var(--color-accent-soft);
+  }
+
+  .cart-main__nudge-text {
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .cart-main__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .cart-main__subtotal-row {
+    display: flex;
+    gap: var(--space-2);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .cart-main__note {
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .cart-main__actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 700px) {
+    .cart-main__item {
+      grid-template-columns: 4rem 1fr;
+      grid-template-areas:
+        'image details'
+        'image qty'
+        'image total';
+    }
+
+    .cart-main__image {
+      grid-area: image;
+    }
+
+    .cart-main__details {
+      grid-area: details;
+    }
+
+    .cart-main__qty {
+      grid-area: qty;
+    }
+
+    .cart-main__line-total {
+      grid-area: total;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function formatMoney(cents, currencyCode) {
+      try {
+        return new Intl.NumberFormat(document.documentElement.lang || undefined, {
+          style: 'currency',
+          currency: currencyCode,
+        }).format(cents / 100);
+      } catch (error) {
+        return '$' + (cents / 100).toFixed(2);
+      }
+    }
+
+    function updateCartLine(stepper, line, quantity) {
+      fetch('/cart/change.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ line: line, quantity: quantity }),
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (cart) {
+          if (cart.item_count === 0) {
+            window.location.reload();
+            return;
+          }
+
+          var item = cart.items[line - 1];
+          var row = stepper.closest('[data-line-item]');
+          if (row && item) {
+            var totalEl = row.querySelector('[data-line-total]');
+            if (totalEl) totalEl.textContent = formatMoney(item.final_line_price, cart.currency.active);
+          }
+
+          var subtotalEl = document.querySelector('[data-cart-subtotal]');
+          if (subtotalEl) subtotalEl.textContent = formatMoney(cart.total_price, cart.currency.active);
+
+          var countEl = document.querySelector('.site-header__cart-count');
+          if (countEl) countEl.textContent = cart.item_count;
+        })
+        .catch(function () {
+          // Fetch failed — the input still holds the right value inside a
+          // real form, so submitting "Update cart" is still a working path.
+        });
+    }
+
+    document.querySelectorAll('.cart-main [data-qty-stepper]').forEach(function (stepper) {
+      var input = stepper.querySelector('[data-qty-input]');
+      var decrease = stepper.querySelector('[data-qty-decrease]');
+      var increase = stepper.querySelector('[data-qty-increase]');
+      var line = parseInt(stepper.dataset.line, 10);
+      var min = parseInt(input.min || '1', 10);
+
+      function setQuantity(next) {
+        next = Math.max(min, next);
+        input.value = next;
+        decrease.disabled = next <= min;
+        updateCartLine(stepper, line, next);
+      }
+
+      decrease.addEventListener('click', function () {
+        setQuantity(parseInt(input.value, 10) - 1);
+      });
+      increase.addEventListener('click', function () {
+        setQuantity(parseInt(input.value, 10) + 1);
+      });
+      input.addEventListener('change', function () {
+        setQuantity(parseInt(input.value, 10) || min);
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.cart_main",
+  "settings": []
+}
+{% endschema %}

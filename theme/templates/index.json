@@ -1,20 +1,126 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "heading": "Buy the right tech. No jargon.",
+        "subheading": "Tell us what you do and we'll point you at the computer, monitor, and accessories that actually fit — explained in plain English, not spec-sheet code.",
+        "primary_cta_text": "Find your setup →",
+        "primary_cta_link": "/pages/find-your-setup",
+        "secondary_cta_text": "Shop all",
+        "secondary_cta_link": "/collections/all"
+      }
+    },
+    "persona-picker": {
+      "type": "persona-picker",
+      "settings": {
+        "heading": "What do you do?",
+        "subheading": "Pick the closest match — we'll show you gear that actually fits."
+      },
+      "blocks": {
+        "beginner": {
+          "type": "persona",
+          "settings": {
+            "icon": "🔧",
+            "label": "I'm building my first PC",
+            "subline": "First-time builder",
+            "link": "/collections/all/persona-beginner"
+          }
+        },
+        "architect": {
+          "type": "persona",
+          "settings": {
+            "icon": "📐",
+            "label": "I design buildings",
+            "subline": "Architecture student",
+            "link": "/collections/all/persona-architect"
+          }
+        },
+        "video-editor": {
+          "type": "persona",
+          "settings": {
+            "icon": "🎬",
+            "label": "I edit video",
+            "subline": "Video editor",
+            "link": "/collections/all/persona-video-editor"
+          }
+        },
+        "student": {
+          "type": "persona",
+          "settings": {
+            "icon": "🎒",
+            "label": "I need it for school",
+            "subline": "Everyday student",
+            "link": "/collections/all/persona-student"
+          }
+        },
+        "teacher": {
+          "type": "persona",
+          "settings": {
+            "icon": "🍎",
+            "label": "I teach and present",
+            "subline": "Teacher",
+            "link": "/collections/all/persona-teacher"
+          }
+        },
+        "gamer": {
+          "type": "persona",
+          "settings": {
+            "icon": "🎮",
+            "label": "I game",
+            "subline": "Gamer",
+            "link": "/collections/all/persona-gamer"
+          }
+        }
+      },
+      "block_order": ["beginner", "architect", "video-editor", "student", "teacher", "gamer"]
+    },
+    "featured-products": {
+      "type": "featured-products",
+      "settings": {
+        "heading": "Popular picks",
+        "subheading": "A few favorites across budgets and personas.",
+        "collection": "all",
+        "products_to_show": 8
+      }
+    },
+    "trust-strip": {
+      "type": "trust-strip",
+      "settings": {
+        "heading": "Why shop Clearspec"
+      },
+      "blocks": {
+        "jargon": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "jargon",
+            "text": "We translate every spec into plain English before it ever hits a product page."
+          }
+        },
+        "advice": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "advice",
+            "text": "Take the 60-second quiz and get picks that actually fit what you do."
+          }
+        },
+        "returns": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "returns",
+            "text": "Didn't fit after all? Send it back within 30 days, no questions asked."
+          }
+        },
+        "support": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "support",
+            "text": "Stuck on a decision? A real person replies on chat, not a bot script."
+          }
+        }
+      },
+      "block_order": ["jargon", "advice", "returns", "support"]
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["hero", "persona-picker", "featured-products", "trust-strip"]
 }

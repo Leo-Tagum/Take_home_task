@@ -1,0 +1,124 @@
+{% comment %}
+  CUSTOM SECTION #2 — "What this means for you." Reads the JSON metafield
+  `clearspec.spec_translations`, written by the Persona Manager app (Task 9):
+
+    [{ "spec": "RAM", "value": "16GB DDR5", "plain": "Keeps 30+ tabs and
+       big design files open without slowing down" }]
+
+  The plain-English sentence renders large; the raw spec is demoted to
+  small, muted text underneath — available for shoppers who want it, never
+  the headline. If the metafield is empty or missing, `rows` renders to
+  nothing and the whole section disappears (matches product-card.liquid's
+  capture-then-check pattern for "vanish cleanly when there's no content").
+{% endcomment %}
+
+{%- liquid
+  assign translations = product.metafields.clearspec.spec_translations.value
+-%}
+
+{%- capture rows -%}
+  {%- for row in translations -%}
+    {%- if row.plain != blank -%}
+      <li class="spec-translation__row">
+        {%- if row.spec != blank -%}
+          <span class="spec-translation__label">{{ row.spec }}</span>
+        {%- endif -%}
+        <p class="spec-translation__plain">{{ row.plain }}</p>
+        {%- if row.value != blank -%}
+          <p class="spec-translation__technical">{{ row.value }}</p>
+        {%- endif -%}
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if rows != blank -%}
+  <div class="spec-translation">
+    <div class="spec-translation__head">
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-head__subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+    <ul class="spec-translation__list">
+      {{ rows }}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .spec-translation {
+    padding-block: var(--space-4);
+  }
+
+  .spec-translation__head {
+    max-width: 40rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .spec-translation__list {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+    max-width: 40rem;
+  }
+
+  .spec-translation__row {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .spec-translation__row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .spec-translation__label {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    padding: 0.2em 0.7em;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .spec-translation__plain {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+
+  .spec-translation__technical {
+    margin-top: 0.35rem;
+    color: var(--color-ink-soft);
+    font-size: 0.8125rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.spec_translation",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "What this means for you"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:labels.subheading",
+      "default": "The plain-English version first — the spec sheet is still right there if you want it."
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

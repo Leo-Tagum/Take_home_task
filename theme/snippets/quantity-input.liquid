@@ -1,0 +1,39 @@
+{% doc %}
+  Renders a decrease / number-input / increase quantity stepper. Markup and
+  base styling only — purely presentational. Callers (sections/product-main
+  and sections/cart-main) attach their own behavior via the `data-qty-*`
+  hooks below, since the two contexts need different reactions to a change
+  (product-main just updates a hidden form field; cart-main fires a
+  `/cart/change.js` request).
+
+  @param {string} name - input[name]
+  @param {number} value - starting quantity
+  @param {string} id - input[id], must be unique on the page
+  @param {number} [min] - minimum quantity, default 1
+  @param {string} [line] - 1-based cart line index, stamped as data-line for cart-main's fetch calls
+  @param {string} [label] - accessible label text, default "Quantity"
+
+  @example
+  {% render 'quantity-input', name: 'quantity', value: 1, id: 'quantity-main' %}
+{% enddoc %}
+
+{%- liquid
+  assign min = min | default: 1
+  assign label = label | default: 'Quantity'
+-%}
+
+<div class="qty-stepper" data-qty-stepper {% if line %}data-line="{{ line }}"{% endif %}>
+  <button type="button" class="qty-stepper__btn" data-qty-decrease aria-label="Decrease quantity" {% if value <= min %}disabled{% endif %}>&minus;</button>
+  <label class="visually-hidden" for="{{ id }}">{{ label }}</label>
+  <input
+    class="qty-stepper__input"
+    type="number"
+    inputmode="numeric"
+    id="{{ id }}"
+    name="{{ name }}"
+    min="{{ min }}"
+    value="{{ value }}"
+    data-qty-input
+  >
+  <button type="button" class="qty-stepper__btn" data-qty-increase aria-label="Increase quantity">&plus;</button>
+</div>

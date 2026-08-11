@@ -1,0 +1,166 @@
+{% comment %}
+  CUSTOM SECTION #3 — trust strip. A horizontal band of icon + short-copy
+  blocks. Icons are hand-drawn inline (single-color stroke, matching
+  assets/icon-cart.svg) rather than an image picker per block, so the band
+  renders identically crisp at any size with zero asset uploads.
+{% endcomment %}
+
+<div class="trust-strip full-width">
+  <div class="trust-strip__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="visually-hidden">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      <div class="trust-strip__item" {{ block.shopify_attributes }}>
+        <span class="trust-strip__icon" aria-hidden="true">
+          {%- case block.settings.icon -%}
+            {%- when 'advice' -%}
+              <svg viewBox="0 0 20 20" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v5A2.5 2.5 0 0 1 14.5 13H9l-4 3.5V13H5.5A2.5 2.5 0 0 1 3 10.5z"/><path stroke="currentColor" stroke-linecap="round" stroke-width="var(--icon-stroke-width)" d="M6.75 7.5h6.5M6.75 10h4"/></svg>
+            {%- when 'returns' -%}
+              <svg viewBox="0 0 20 20" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M4 10a6 6 0 1 1 1.94 4.42"/><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M4 14.5V10h4.5"/></svg>
+            {%- when 'support' -%}
+              <svg viewBox="0 0 20 20" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M4 10.5V10a6 6 0 0 1 12 0v.5"/><rect x="3" y="10" width="3" height="4.5" rx="1.2" stroke="currentColor" stroke-width="var(--icon-stroke-width)"/><rect x="14" y="10" width="3" height="4.5" rx="1.2" stroke="currentColor" stroke-width="var(--icon-stroke-width)"/><path stroke="currentColor" stroke-linecap="round" stroke-width="var(--icon-stroke-width)" d="M16.5 14.5v.75a2 2 0 0 1-2 2h-2.75"/></svg>
+            {%- else -%}
+              <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="11" rx="2" stroke="currentColor" stroke-width="var(--icon-stroke-width)"/><path stroke="currentColor" stroke-linecap="round" stroke-width="var(--icon-stroke-width)" d="M5.5 8h6M5.5 11h9"/></svg>
+          {%- endcase -%}
+        </span>
+        <p class="trust-strip__text">{{ block.settings.text }}</p>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .trust-strip {
+    margin-top: var(--space-4);
+    padding-block: var(--space-3);
+    background-color: var(--color-accent-soft);
+  }
+
+  .trust-strip__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 700px) {
+    .trust-strip__inner {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+
+  .trust-strip__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding-inline-end: var(--space-2);
+  }
+
+  @media (min-width: 700px) {
+    .trust-strip__item:not(:last-child) {
+      border-right: 1px solid rgba(37, 87, 214, 0.16);
+    }
+  }
+
+  .trust-strip__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+  }
+
+  .trust-strip__icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .trust-strip__text {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    line-height: 1.4;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.trust_strip",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "info": "t:labels.trust_strip_heading_info",
+      "default": "Why shop Clearspec"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "t:general.trust_item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:labels.icon",
+          "options": [
+            { "value": "jargon", "label": "t:options.icon.jargon" },
+            { "value": "advice", "label": "t:options.icon.advice" },
+            { "value": "returns", "label": "t:options.icon.returns" },
+            { "value": "support", "label": "t:options.icon.support" }
+          ],
+          "default": "jargon"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "No jargon"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "t:general.trust_strip",
+      "blocks": [
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "jargon",
+            "text": "We translate every spec into plain English before it ever hits a product page."
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "advice",
+            "text": "Take the 60-second quiz and get picks that actually fit what you do."
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "returns",
+            "text": "Didn't fit after all? Send it back within 30 days, no questions asked."
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "support",
+            "text": "Stuck on a decision? A real person replies on chat, not a bot script."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

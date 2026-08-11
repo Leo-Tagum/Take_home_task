@@ -1,0 +1,241 @@
+{% comment %}
+  Home hero: headline + subline + two CTAs. The right-hand visual is either
+  the merchant's uploaded background image, or — if none is set — a small
+  CSS-only "translation" proof card that previews the spec-translation
+  feature (sections/spec-translation.liquid) right on the landing page, so
+  the page's core value prop is visible before a shopper ever reaches a
+  product. Zero image assets required to look finished on a fresh store.
+{% endcomment %}
+
+<div class="hero full-width">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <span class="eyebrow">Computers &amp; accessories, explained simply</span>
+      <h1 class="hero__heading">{{ section.settings.heading }}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <p class="hero__subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+
+      <div class="hero__actions">
+        {%- if section.settings.primary_cta_text != blank -%}
+          <a class="btn btn--primary" href="{{ section.settings.primary_cta_link | default: '/pages/find-your-setup' }}">
+            {{ section.settings.primary_cta_text }}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_cta_text != blank -%}
+          <a class="btn btn--ghost" href="{{ section.settings.secondary_cta_link | default: routes.all_products_collection_url }}">
+            {{ section.settings.secondary_cta_text }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="hero__visual" aria-hidden="true">
+      {%- if section.settings.background_image -%}
+        <div class="hero__image">
+          {{
+            section.settings.background_image
+            | image_url: width: 1200
+            | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 900px) 40vw, 90vw'
+          }}
+        </div>
+      {%- else -%}
+        <div class="hero__proof-card">
+          <span class="hero__proof-spec">RAM</span>
+          <s class="hero__proof-technical">16GB DDR5</s>
+          <p class="hero__proof-plain">Keeps 30+ tabs and big design files open without slowing down</p>
+          <span class="hero__proof-tag">translated for you</span>
+        </div>
+        <div class="hero__proof-dots" aria-hidden="true"></div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .hero {
+    padding-block: var(--space-5) var(--space-4);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 900px) {
+    .hero__inner {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-5);
+    }
+  }
+
+  .hero__copy {
+    max-width: 34rem;
+  }
+
+  .hero__heading {
+    margin-top: var(--space-1);
+  }
+
+  .hero__subheading {
+    margin-top: var(--space-2);
+    font-size: 1.125rem;
+    color: var(--color-ink-soft);
+    max-width: 30rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .hero__visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18rem;
+  }
+
+  .hero__image {
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Faint dot-grid texture behind the proof card — an "engineering diagram"
+     nod without tipping into a gamer-RGB aesthetic. */
+  .hero__proof-dots {
+    position: absolute;
+    inset: -10% -10% -10% 10%;
+    z-index: -1;
+    background-image: radial-gradient(var(--color-border) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+  }
+
+  .hero__proof-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    width: min(20rem, 100%);
+    padding: var(--space-3);
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card-hover);
+    transform: rotate(-3deg);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .hero__visual:hover .hero__proof-card {
+    transform: rotate(-1deg) translateY(-4px);
+  }
+
+  .hero__proof-spec {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  .hero__proof-technical {
+    font-size: 0.9375rem;
+    color: var(--color-ink-soft);
+    font-weight: 500;
+  }
+
+  .hero__proof-plain {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+
+  .hero__proof-tag {
+    margin-top: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25em 0.7em;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding-block: var(--space-4) var(--space-3);
+    }
+
+    .hero__proof-card {
+      transform: rotate(-2deg);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Buy the right tech. No jargon."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:labels.subheading",
+      "default": "Tell us what you do and we'll point you at the computer, monitor, and accessories that actually fit — explained in plain English, not spec-sheet code."
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_text",
+      "label": "t:labels.primary_cta_text",
+      "default": "Find your setup →"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "t:labels.primary_cta_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_text",
+      "label": "t:labels.secondary_cta_text",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "t:labels.secondary_cta_link"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:labels.image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:general.hero"
+    }
+  ]
+}
+{% endschema %}
