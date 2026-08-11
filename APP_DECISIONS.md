@@ -1,9 +1,15 @@
 # App Decisions
 
 This documents the reasoning behind Clearspec (the theme) and Persona Manager (the
-embedded app) — the product concept, the architecture and schema, the tradeoffs made
-under a one-day budget, and what would change with more time. The original design
-brainstorm is in [docs/plans/2026-08-11-clearspec-design.md](docs/plans/2026-08-11-clearspec-design.md);
+embedded app) — the product concept, the architecture and schema, the tradeoffs made,
+and what would change with more time. Shopify's app/theme conventions and Drizzle were
+both new to me going in, so the week broke down roughly into a few days learning the
+unfamiliar parts of the stack, a first complete attempt (a different store concept,
+built on Shopify's Dawn theme), a deliberate restart once Dawn's opinionated structure
+started fighting the custom sections this project needed, and a from-scratch rebuild —
+the version in this repo — executed in a single focused session and refined in the
+review pass documented below. The original design brainstorm is in
+[docs/plans/2026-08-11-clearspec-design.md](docs/plans/2026-08-11-clearspec-design.md);
 this is the retrospective version, written after the build, so it reflects what
 actually shipped rather than what was planned.
 
@@ -97,7 +103,8 @@ before any Persona Manager route runs.
 
 ## Tradeoffs
 
-Decisions made deliberately to fit a one-day budget, each with a real cost:
+Decisions made deliberately to fit this build's single-session timeframe, each with a
+real cost:
 
 - **`drizzle-kit push` during the build, not `generate`/`migrate`.** The schema was
   synced straight to the dev database all day for a faster iteration loop, which meant
@@ -107,7 +114,7 @@ Decisions made deliberately to fit a one-day budget, each with a real cost:
   exactly wrong for anyone else who'd need to review *how* the schema evolved — there's
   one migration, not the real history.
 - **No customer accounts.** Personas, "My Setup," and cart nudges all live in
-  `localStorage`. This was the right call for a 1-day scope (no customer-data schema,
+  `localStorage`. This was the right call for this build's scope (no customer-data schema,
   no login flow to build or secure) but it means nothing survives a device switch, a
   cleared cache, or a different browser — a real merchant would lose repeat-visit
   personalization constantly.
