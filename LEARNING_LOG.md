@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Quiz option-card redesign, caught 3 self-contradicting CSS values
+
+1. **What I built:** redesigned the quiz's persona picker from plain text buttons into icon cards (bespoke SVG per persona, track-level fallback for anything unmapped), added a step indicator above the heading, and made the quiz section full-viewport-height on load so it reads as the storefront's lead feature rather than one section among several.
+
+2. **Why it works this way:** before committing the draft, re-read it against the rest of the design system and found three values that didn't match their own stated intent — the option card border was `5px` where every other card (`tier-card`, `software-card`) uses `1px`; the option label/hint text (`2.5rem`/`2rem`) was larger than the result screen's own most-emphasized text, the "why this build" reasoning (`1.5rem`), which inverts the hierarchy the spec asks for; and the step indicator was `1.5rem` even though its own code comment said it should match the result screen's eyebrow treatment (`0.8rem`) — the comment and the value disagreed with each other, which is what made it easy to catch. Also dropped a `154rem` max-width the container had picked up, which broke it out of the shared `page-width` grid every sibling section (`software-spotlight`, `spec-tier-explainer`) just relies on directly with no override — consistency check against the siblings' markup is what caught that one, not the CSS in isolation.
+
+3. **To study further:** whether a lint rule (stylelint custom rule, or just a `grep` checked in CI) could catch "declared value contradicts adjacent comment" automatically, since that was the strongest signal here and it was only caught by eye.
+
+---
+
 ## Day 2 (deadline day) — Collections/product setup, 2 remaining custom sections
 
 1. **What I built:** an idempotent script (`seed-storefront-catalog.js`) that creates 8 tier×device placeholder products and matching automated collections via the Admin REST API, since the dev store's "generate test data" option only gives generic snowboard sample products — useless for a PC/laptop store demo. Also built the last 2 required custom sections (spec-tier explainer, software spotlight), completing all 3.
