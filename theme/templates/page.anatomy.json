@@ -1,0 +1,201 @@
+{
+  "sections": {
+    "anatomy": {
+      "type": "anatomy-explorer",
+      "settings": {
+        "heading": "What's inside a PC?",
+        "subheading": "Hover any dot for the plain-English version — click it to shop that part."
+      },
+      "blocks": {
+        "cpu": {
+          "type": "dot",
+          "settings": {
+            "x": 46,
+            "y": 36,
+            "title": "Processor (CPU)",
+            "plain": "The brain of the PC. Every program you open runs through this chip — it's hiding right under that glowing cooler block.",
+            "spec": "e.g. Ryzen 7 or Intel Core i7",
+            "link": "/collections/processors"
+          }
+        },
+        "gpu": {
+          "type": "dot",
+          "settings": {
+            "x": 47,
+            "y": 59,
+            "title": "Graphics card (GPU)",
+            "plain": "The part that draws everything on screen. This is what makes games and 3D software run smoothly.",
+            "spec": "e.g. RTX 4090, 24GB",
+            "link": "/collections/graphics-cards"
+          }
+        },
+        "ram": {
+          "type": "dot",
+          "settings": {
+            "x": 53,
+            "y": 33,
+            "title": "Memory (RAM)",
+            "plain": "Short-term memory. More of it means more tabs, bigger files, and no slowdown when you multitask.",
+            "spec": "e.g. 32GB DDR5",
+            "link": "/collections/memory"
+          }
+        },
+        "storage": {
+          "type": "dot",
+          "settings": {
+            "x": 43,
+            "y": 49,
+            "title": "Storage (SSD)",
+            "plain": "Long-term memory — where your games, projects and files live. SSDs make everything open fast.",
+            "spec": "e.g. 2TB NVMe SSD",
+            "link": "/collections/storage"
+          }
+        },
+        "motherboard": {
+          "type": "dot",
+          "settings": {
+            "x": 39,
+            "y": 31,
+            "title": "Motherboard",
+            "plain": "The city map every other part plugs into. It decides which upgrades fit later.",
+            "spec": "e.g. ATX, AM5 socket",
+            "link": "/collections/motherboards"
+          }
+        },
+        "psu": {
+          "type": "dot",
+          "settings": {
+            "x": 36,
+            "y": 77,
+            "title": "Power supply (PSU)",
+            "plain": "Turns wall power into clean, steady power for every part. A good one protects the whole build.",
+            "spec": "e.g. 850W gold-rated",
+            "link": "/collections/power-supplies"
+          }
+        },
+        "cooler": {
+          "type": "dot",
+          "settings": {
+            "x": 48,
+            "y": 16,
+            "title": "Liquid cooler",
+            "plain": "Keeps the processor cool under load — quieter than fans alone when the PC is working hard.",
+            "spec": "e.g. 360mm AIO",
+            "link": "/collections/cooling"
+          }
+        },
+        "fans": {
+          "type": "dot",
+          "settings": {
+            "x": 65,
+            "y": 49,
+            "title": "Case fans",
+            "plain": "Pull fresh air through the case so nothing overheats. More airflow means longer part life.",
+            "spec": "e.g. 3× 120mm RGB",
+            "link": "/collections/cooling"
+          }
+        }
+      },
+      "block_order": ["cpu", "gpu", "ram", "storage", "motherboard", "psu", "cooler", "fans"]
+    },
+    "setup": {
+      "type": "setup-explorer",
+      "settings": {
+        "heading": "What's on the desk?",
+        "subheading": "The tower is half the story. Hover the dots to see what each piece does for you."
+      },
+      "blocks": {
+        "monitor": {
+          "type": "dot",
+          "settings": {
+            "x": 35,
+            "y": 40,
+            "title": "Monitor",
+            "plain": "Where your eyes live all day. Size and sharpness change your experience more than any spec inside the tower.",
+            "spec": "e.g. 34-inch ultrawide, 144Hz",
+            "link": "/collections/monitors"
+          }
+        },
+        "computer": {
+          "type": "dot",
+          "settings": {
+            "x": 85,
+            "y": 38,
+            "title": "The PC itself",
+            "plain": "The tower does all the thinking — everything else on this desk just talks to it.",
+            "spec": "e.g. RTX build, 32GB RAM",
+            "link": "/collections/computers"
+          }
+        },
+        "keyboard": {
+          "type": "dot",
+          "settings": {
+            "x": 37,
+            "y": 59,
+            "title": "Keyboard",
+            "plain": "Your hands touch this more than any other part of the setup. A good one makes typing feel effortless.",
+            "spec": "e.g. mechanical, tactile switches",
+            "link": "/collections/keyboards"
+          }
+        },
+        "mouse": {
+          "type": "dot",
+          "settings": {
+            "x": 48,
+            "y": 55,
+            "title": "Mouse",
+            "plain": "Thousands of clicks a day — a comfortable, precise mouse saves your wrist.",
+            "spec": "e.g. lightweight wireless",
+            "link": "/collections/mice"
+          }
+        },
+        "headset": {
+          "type": "dot",
+          "settings": {
+            "x": 62,
+            "y": 63,
+            "title": "Headset",
+            "plain": "Clear audio in, and a mic your teammates can actually understand going out.",
+            "spec": "e.g. wireless, noise-cancelling mic",
+            "link": "/collections/headsets"
+          }
+        },
+        "webcam": {
+          "type": "dot",
+          "settings": {
+            "x": 41,
+            "y": 29,
+            "title": "Webcam",
+            "plain": "For calls, classes and streams — it sits on the monitor and just works.",
+            "spec": "e.g. 1080p, 60fps",
+            "link": "/collections/webcams"
+          }
+        },
+        "chair": {
+          "type": "dot",
+          "settings": {
+            "x": 28,
+            "y": 64,
+            "title": "Gaming chair",
+            "plain": "You'll sit here for hours — proper back support now beats a sore back later.",
+            "spec": "e.g. lumbar support, adjustable arms",
+            "link": "/collections/chairs"
+          }
+        },
+        "desk": {
+          "type": "dot",
+          "settings": {
+            "x": 57,
+            "y": 52,
+            "title": "Desk",
+            "plain": "The foundation. Deep enough that the monitor sits an arm's length away.",
+            "spec": "e.g. 140cm wide, cable tray",
+            "link": "/collections/desks"
+          }
+        }
+      },
+      "block_order": ["monitor", "computer", "keyboard", "mouse", "headset", "webcam", "chair", "desk"]
+    }
+  },
+  "order": ["anatomy", "setup"]
+}

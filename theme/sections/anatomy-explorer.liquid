@@ -1,0 +1,215 @@
+{% comment %}
+  CUSTOM SECTION #5 — "Anatomy of a PC" hotspot explorer (task 6). A built-PC
+  photo with pulsing dots; hover/focus explains each part in plain English,
+  click goes shopping for it — persona-filtered when the shopper took the
+  quiz. All dot/tooltip mechanics live in snippets/hotspot-figure.liquid +
+  assets/hotspot.js, shared with sections/setup-explorer.liquid (#6): the two
+  sections are one feature ("hotspot explorer") pointed at two photos.
+
+  Dots are blocks so the merchant positions them with x/y sliders in the
+  customizer; default positions below are tuned to the store's PC-interior
+  photo (orange/black build — AIO radiator top, pump center, GPU mid-lower,
+  PSU bottom-left, front fan column right).
+{% endcomment %}
+
+<div class="anatomy-explorer">
+  <div class="section-head">
+    <div class="section-head__title">
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-head__subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {% render 'hotspot-figure',
+    image: section.settings.image,
+    blocks: section.blocks,
+    link_label: 'Shop this part →'
+  %}
+</div>
+
+<script src="{{ 'hotspot.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .anatomy-explorer {
+    padding-block: var(--space-4);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.anatomy_explorer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "What's inside a PC?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:labels.subheading",
+      "default": "Hover any dot for the plain-English version — click it to shop that part."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "dot",
+      "name": "t:general.hotspot_dot",
+      "settings": [
+        {
+          "type": "range",
+          "id": "x",
+          "label": "t:labels.x_position",
+          "info": "t:labels.x_position_info",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "t:labels.y_position",
+          "info": "t:labels.y_position_info",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "default": "Graphics card (GPU)"
+        },
+        {
+          "type": "textarea",
+          "id": "plain",
+          "label": "t:labels.plain",
+          "default": "The part that draws everything on screen."
+        },
+        {
+          "type": "text",
+          "id": "spec",
+          "label": "t:labels.spec",
+          "info": "t:labels.spec_info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "t:general.anatomy_explorer",
+      "blocks": [
+        {
+          "type": "dot",
+          "settings": {
+            "x": 46,
+            "y": 36,
+            "title": "Processor (CPU)",
+            "plain": "The brain of the PC. Every program you open runs through this chip — it's hiding right under that glowing cooler block.",
+            "spec": "e.g. Ryzen 7 or Intel Core i7",
+            "link": "/collections/processors"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 47,
+            "y": 59,
+            "title": "Graphics card (GPU)",
+            "plain": "The part that draws everything on screen. This is what makes games and 3D software run smoothly.",
+            "spec": "e.g. RTX 4090, 24GB",
+            "link": "/collections/graphics-cards"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 53,
+            "y": 33,
+            "title": "Memory (RAM)",
+            "plain": "Short-term memory. More of it means more tabs, bigger files, and no slowdown when you multitask.",
+            "spec": "e.g. 32GB DDR5",
+            "link": "/collections/memory"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 43,
+            "y": 49,
+            "title": "Storage (SSD)",
+            "plain": "Long-term memory — where your games, projects and files live. SSDs make everything open fast.",
+            "spec": "e.g. 2TB NVMe SSD",
+            "link": "/collections/storage"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 39,
+            "y": 31,
+            "title": "Motherboard",
+            "plain": "The city map every other part plugs into. It decides which upgrades fit later.",
+            "spec": "e.g. ATX, AM5 socket",
+            "link": "/collections/motherboards"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 36,
+            "y": 77,
+            "title": "Power supply (PSU)",
+            "plain": "Turns wall power into clean, steady power for every part. A good one protects the whole build.",
+            "spec": "e.g. 850W gold-rated",
+            "link": "/collections/power-supplies"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 48,
+            "y": 16,
+            "title": "Liquid cooler",
+            "plain": "Keeps the processor cool under load — quieter than fans alone when the PC is working hard.",
+            "spec": "e.g. 360mm AIO",
+            "link": "/collections/cooling"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 65,
+            "y": 49,
+            "title": "Case fans",
+            "plain": "Pull fresh air through the case so nothing overheats. More airflow means longer part life.",
+            "spec": "e.g. 3× 120mm RGB",
+            "link": "/collections/cooling"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

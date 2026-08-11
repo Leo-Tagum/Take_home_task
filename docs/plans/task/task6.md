@@ -39,3 +39,15 @@ A shoppable hotspot image: a full built PC photo with pulsing dots; hover explai
 - [ ] Keyboard accessible; reduced-motion respected; no layout shift on image load (aspect-ratio box)
 - [ ] Section is block-driven — adding/removing dots in customizer just works
 - [ ] Commit: `feat(theme): anatomy hotspot explorer (standout #2)`
+
+## Extension (agreed 2026-08-11): second explorer for the desk setup
+
+Doubled into two custom sections sharing one implementation:
+
+- **`sections/anatomy-explorer.liquid` (CUSTOM SECTION #5)** — the original, as specced above.
+- **`sections/setup-explorer.liquid` (CUSTOM SECTION #6)** — same mechanics pointed at a desk-setup photo: hover the chair → "Gaming chair", the ultrawide → "Monitor", etc. Extends the My Setup categories (computer, monitor, keyboard, mouse, headset, webcam) with chair and desk.
+- Shared markup/CSS in `snippets/hotspot-figure.liquid`, shared behavior in `assets/hotspot.js` (renamed from `anatomy.js` since it now powers both; double-include guarded). Tooltip fields beyond `title` are optional, so a title-only dot degrades to a plain label popup.
+- **Placement:** anatomy on Home (below persona picker) + "Build a PC" page (`page.anatomy.json`); setup explorer on that page only, below anatomy.
+- **Images:** two store photos provided by the owner (orange/black PC interior; Razer-chair desk setup) — default dot x/y in the presets/templates are tuned to these exact photos. Upload both via Shopify admin → Content → Files, then pick them in each section's image setting. Credit/provenance goes in the Task 10 README.
+- Extra collections needed for setup dots: `computers`, `monitors`, `keyboards`, `mice`, `headsets`, `webcams`, `chairs`, `desks` (automated by `category:` tag, same as 6.3).
+- Commit becomes: `feat(theme): anatomy + setup hotspot explorers (standout #2)`

@@ -1,6 +1,7 @@
 {
   "general": {
     "404": "Not found",
+    "anatomy_explorer": "Anatomy of a PC",
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
@@ -21,6 +22,7 @@
     "group": "Group",
     "header": "Header",
     "hero": "Hero",
+    "hotspot_dot": "Hotspot dot",
     "layout": "Layout",
     "main": "Main",
     "page": "Page",
@@ -37,6 +39,7 @@
     "secondary": "Secondary",
     "section": "Section",
     "settings": "Settings",
+    "setup_explorer": "Anatomy of a setup",
     "sidebar": "Sidebar",
     "spec_translation": "Spec translation",
     "text": "Text",
@@ -66,6 +69,7 @@
     "padding": "Padding",
     "page_margin": "Page margin",
     "page_width": "Page width",
+    "plain": "Plain-English description",
     "primary_cta_link": "Primary button link",
     "primary_cta_text": "Primary button text",
     "products_to_show": "Products to show",
@@ -77,6 +81,8 @@
     "show_newsletter": "Show newsletter signup",
     "show_vendor": "Show vendor",
     "newsletter_heading": "Newsletter heading",
+    "spec": "Technical spec (optional)",
+    "spec_info": "Muted tech line under the description, e.g. RTX 4060, 8GB",
     "sticky_header": "Sticky header",
     "subheading": "Subheading",
     "subline": "Sub-line",
@@ -87,7 +93,11 @@
     "text_style": "Text style",
     "title": "Title",
     "trust_line": "Trust line",
-    "trust_strip_heading_info": "Visually hidden — read by screen readers to introduce the band below"
+    "trust_strip_heading_info": "Visually hidden — read by screen readers to introduce the band below",
+    "x_position": "Horizontal position",
+    "x_position_info": "0 = left edge, 100 = right edge",
+    "y_position": "Vertical position",
+    "y_position_info": "0 = top edge, 100 = bottom edge"
   },
   "options": {
     "alignment": {

@@ -75,6 +75,104 @@
       },
       "block_order": ["beginner", "architect", "video-editor", "student", "teacher", "gamer"]
     },
+    "anatomy-explorer": {
+      "type": "anatomy-explorer",
+      "settings": {
+        "heading": "What's inside a PC?",
+        "subheading": "Hover any dot for the plain-English version — click it to shop that part."
+      },
+      "blocks": {
+        "cpu": {
+          "type": "dot",
+          "settings": {
+            "x": 46,
+            "y": 36,
+            "title": "Processor (CPU)",
+            "plain": "The brain of the PC. Every program you open runs through this chip — it's hiding right under that glowing cooler block.",
+            "spec": "e.g. Ryzen 7 or Intel Core i7",
+            "link": "/collections/processors"
+          }
+        },
+        "gpu": {
+          "type": "dot",
+          "settings": {
+            "x": 47,
+            "y": 59,
+            "title": "Graphics card (GPU)",
+            "plain": "The part that draws everything on screen. This is what makes games and 3D software run smoothly.",
+            "spec": "e.g. RTX 4090, 24GB",
+            "link": "/collections/graphics-cards"
+          }
+        },
+        "ram": {
+          "type": "dot",
+          "settings": {
+            "x": 53,
+            "y": 33,
+            "title": "Memory (RAM)",
+            "plain": "Short-term memory. More of it means more tabs, bigger files, and no slowdown when you multitask.",
+            "spec": "e.g. 32GB DDR5",
+            "link": "/collections/memory"
+          }
+        },
+        "storage": {
+          "type": "dot",
+          "settings": {
+            "x": 43,
+            "y": 49,
+            "title": "Storage (SSD)",
+            "plain": "Long-term memory — where your games, projects and files live. SSDs make everything open fast.",
+            "spec": "e.g. 2TB NVMe SSD",
+            "link": "/collections/storage"
+          }
+        },
+        "motherboard": {
+          "type": "dot",
+          "settings": {
+            "x": 39,
+            "y": 31,
+            "title": "Motherboard",
+            "plain": "The city map every other part plugs into. It decides which upgrades fit later.",
+            "spec": "e.g. ATX, AM5 socket",
+            "link": "/collections/motherboards"
+          }
+        },
+        "psu": {
+          "type": "dot",
+          "settings": {
+            "x": 36,
+            "y": 77,
+            "title": "Power supply (PSU)",
+            "plain": "Turns wall power into clean, steady power for every part. A good one protects the whole build.",
+            "spec": "e.g. 850W gold-rated",
+            "link": "/collections/power-supplies"
+          }
+        },
+        "cooler": {
+          "type": "dot",
+          "settings": {
+            "x": 48,
+            "y": 16,
+            "title": "Liquid cooler",
+            "plain": "Keeps the processor cool under load — quieter than fans alone when the PC is working hard.",
+            "spec": "e.g. 360mm AIO",
+            "link": "/collections/cooling"
+          }
+        },
+        "fans": {
+          "type": "dot",
+          "settings": {
+            "x": 65,
+            "y": 49,
+            "title": "Case fans",
+            "plain": "Pull fresh air through the case so nothing overheats. More airflow means longer part life.",
+            "spec": "e.g. 3× 120mm RGB",
+            "link": "/collections/cooling"
+          }
+        }
+      },
+      "block_order": ["cpu", "gpu", "ram", "storage", "motherboard", "psu", "cooler", "fans"]
+    },
     "featured-products": {
       "type": "featured-products",
       "settings": {
@@ -122,5 +220,5 @@
       "block_order": ["jargon", "advice", "returns", "support"]
     }
   },
-  "order": ["hero", "persona-picker", "featured-products", "trust-strip"]
+  "order": ["hero", "persona-picker", "anatomy-explorer", "featured-products", "trust-strip"]
 }

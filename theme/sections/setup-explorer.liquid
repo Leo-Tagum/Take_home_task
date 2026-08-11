@@ -1,0 +1,216 @@
+{% comment %}
+  CUSTOM SECTION #6 — "Anatomy of a setup" hotspot explorer. Same mechanics
+  as sections/anatomy-explorer.liquid (#5) — shared markup/CSS in
+  snippets/hotspot-figure.liquid, shared behavior in assets/hotspot.js —
+  pointed at the desk *around* the PC instead of the parts inside it: hover
+  the chair → "Gaming chair", the ultrawide → "Monitor", each dot shoppable
+  and persona-filtered after the quiz.
+
+  Extends the store's My Setup categories (computer, monitor, keyboard,
+  mouse, headset, webcam — see snippets/setup-drawer.liquid) with chair and
+  desk. Default dot positions are tuned to the store's setup photo (Razer
+  chair left, ultrawide + portrait monitor on the desk, yellow build on the
+  right shelf).
+{% endcomment %}
+
+<div class="setup-explorer">
+  <div class="section-head">
+    <div class="section-head__title">
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-head__subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {% render 'hotspot-figure',
+    image: section.settings.image,
+    blocks: section.blocks,
+    link_label: 'Shop this →'
+  %}
+</div>
+
+<script src="{{ 'hotspot.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .setup-explorer {
+    padding-block: var(--space-4);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.setup_explorer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "What's on the desk?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:labels.subheading",
+      "default": "The tower is half the story. Hover the dots to see what each piece does for you."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "dot",
+      "name": "t:general.hotspot_dot",
+      "settings": [
+        {
+          "type": "range",
+          "id": "x",
+          "label": "t:labels.x_position",
+          "info": "t:labels.x_position_info",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "t:labels.y_position",
+          "info": "t:labels.y_position_info",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "default": "Gaming chair"
+        },
+        {
+          "type": "textarea",
+          "id": "plain",
+          "label": "t:labels.plain",
+          "default": "You'll sit here for hours — proper support now beats a sore back later."
+        },
+        {
+          "type": "text",
+          "id": "spec",
+          "label": "t:labels.spec",
+          "info": "t:labels.spec_info"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "t:general.setup_explorer",
+      "blocks": [
+        {
+          "type": "dot",
+          "settings": {
+            "x": 35,
+            "y": 40,
+            "title": "Monitor",
+            "plain": "Where your eyes live all day. Size and sharpness change your experience more than any spec inside the tower.",
+            "spec": "e.g. 34-inch ultrawide, 144Hz",
+            "link": "/collections/monitors"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 85,
+            "y": 38,
+            "title": "The PC itself",
+            "plain": "The tower does all the thinking — everything else on this desk just talks to it.",
+            "spec": "e.g. RTX build, 32GB RAM",
+            "link": "/collections/computers"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 37,
+            "y": 59,
+            "title": "Keyboard",
+            "plain": "Your hands touch this more than any other part of the setup. A good one makes typing feel effortless.",
+            "spec": "e.g. mechanical, tactile switches",
+            "link": "/collections/keyboards"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 48,
+            "y": 55,
+            "title": "Mouse",
+            "plain": "Thousands of clicks a day — a comfortable, precise mouse saves your wrist.",
+            "spec": "e.g. lightweight wireless",
+            "link": "/collections/mice"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 62,
+            "y": 63,
+            "title": "Headset",
+            "plain": "Clear audio in, and a mic your teammates can actually understand going out.",
+            "spec": "e.g. wireless, noise-cancelling mic",
+            "link": "/collections/headsets"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 41,
+            "y": 29,
+            "title": "Webcam",
+            "plain": "For calls, classes and streams — it sits on the monitor and just works.",
+            "spec": "e.g. 1080p, 60fps",
+            "link": "/collections/webcams"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 28,
+            "y": 64,
+            "title": "Gaming chair",
+            "plain": "You'll sit here for hours — proper back support now beats a sore back later.",
+            "spec": "e.g. lumbar support, adjustable arms",
+            "link": "/collections/chairs"
+          }
+        },
+        {
+          "type": "dot",
+          "settings": {
+            "x": 57,
+            "y": 52,
+            "title": "Desk",
+            "plain": "The foundation. Deep enough that the monitor sits an arm's length away.",
+            "spec": "e.g. 140cm wide, cable tray",
+            "link": "/collections/desks"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

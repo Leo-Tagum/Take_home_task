@@ -1,0 +1,227 @@
+{% comment %}
+  Shared hotspot figure — the image + pulsing dots + tooltip shell used by
+  BOTH sections/anatomy-explorer.liquid (#5) and sections/setup-explorer.liquid
+  (#6). The two sections differ only in schema defaults and copy; everything
+  interactive lives here and in assets/hotspot.js, so there is exactly one
+  implementation of the dot/tooltip mechanics.
+
+  Accepts:
+    image      — image_picker value; placeholder SVG when unset so the
+                 customizer never shows a broken section
+    blocks     — section.blocks; one dot per block (x/y/title/plain/spec/link)
+    link_label — tooltip CTA text ("Shop this part →" vs "Shop this →")
+
+  Dot data rides on data-* attributes rather than per-dot tooltip markup:
+  hotspot.js repositions ONE tooltip element per figure (task 6.2), which
+  keeps the DOM flat and the tooltip trivially consistent. The tooltip is
+  aria-live so the content swap is announced when a dot gains focus; the
+  dots themselves are <button>s with aria-label, so keyboard users can Enter
+  straight through to the collection without ever needing the tooltip.
+
+  The inline aspect-ratio on the stage reserves the image's box before the
+  file loads — the acceptance criterion "no layout shift on image load".
+{% endcomment %}
+
+{%- assign link_label = link_label | default: 'Shop this part →' -%}
+
+<div class="hotspot" data-hotspot-root>
+  <div
+    class="hotspot__stage"
+    style="aspect-ratio: {{ image.aspect_ratio | default: 1.5 }};"
+  >
+    {%- if image -%}
+      {{
+        image
+        | image_url: width: 1800
+        | image_tag:
+          widths: '600, 900, 1200, 1800',
+          sizes: '(min-width: 990px) 58rem, 100vw',
+          class: 'hotspot__image',
+          loading: 'lazy'
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 'hotspot__image hotspot__image--placeholder' }}
+    {%- endif -%}
+
+    {%- for block in blocks -%}
+      {%- if block.settings.title != blank -%}
+        <button
+          type="button"
+          class="hotspot__dot"
+          style="left: {{ block.settings.x | default: 50 }}%; top: {{ block.settings.y | default: 50 }}%;"
+          data-hotspot-dot
+          data-title="{{ block.settings.title | escape }}"
+          data-plain="{{ block.settings.plain | escape }}"
+          data-spec="{{ block.settings.spec | escape }}"
+          data-link="{{ block.settings.link }}"
+          aria-label="{{ block.settings.title | escape }}"
+          aria-expanded="false"
+          {{ block.shopify_attributes }}
+        >
+          <span class="hotspot__dot-core" aria-hidden="true"></span>
+        </button>
+      {%- endif -%}
+    {%- endfor -%}
+
+    <div class="hotspot__tooltip" data-hotspot-tooltip aria-live="polite" hidden>
+      <h3 class="hotspot__tooltip-title" data-hotspot-title></h3>
+      <p class="hotspot__tooltip-plain" data-hotspot-plain></p>
+      <p class="hotspot__tooltip-spec" data-hotspot-spec hidden></p>
+      <p class="hotspot__tooltip-persona" data-hotspot-persona hidden>Recommended for you</p>
+      <a class="hotspot__tooltip-link" data-hotspot-link href="#" hidden>{{ link_label }}</a>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .hotspot__stage {
+    position: relative;
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+
+  .hotspot__image,
+  .hotspot__image > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .hotspot__image--placeholder {
+    background-color: var(--color-accent-soft);
+  }
+
+  /* 44px transparent hit area around an 18px visible dot — comfortable on
+     touch without the dot itself shouting over the photo. */
+  .hotspot__dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+  }
+
+  .hotspot__dot-core {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    border: 3px solid var(--color-surface);
+    box-shadow: 0 1px 6px rgba(22, 24, 29, 0.4);
+    transition: transform 0.2s var(--ease);
+  }
+
+  .hotspot__dot::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    opacity: 0.35;
+    animation: hotspot-pulse 2.4s var(--ease) infinite;
+  }
+
+  @keyframes hotspot-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.35;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  /* base.css already clamps all animation to 0.001ms under reduced motion;
+     this removes the halo entirely so it can't freeze mid-pulse. */
+  @media (prefers-reduced-motion: reduce) {
+    .hotspot__dot::before {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  .hotspot__dot:hover .hotspot__dot-core,
+  .hotspot__dot:focus-visible .hotspot__dot-core,
+  .hotspot__dot[aria-expanded="true"] .hotspot__dot-core {
+    transform: scale(1.3);
+  }
+
+  .hotspot__dot:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-pill);
+  }
+
+  .hotspot__tooltip {
+    position: absolute;
+    z-index: 2;
+    width: min(19rem, 78vw);
+    padding: var(--space-2);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card-hover);
+    animation: hotspot-tip-in 0.18s var(--ease);
+  }
+
+  .hotspot__tooltip[hidden] {
+    display: none;
+  }
+
+  @keyframes hotspot-tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hotspot__tooltip-title {
+    font-size: 1.0625rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .hotspot__tooltip-plain {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .hotspot__tooltip-spec {
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+  }
+
+  /* Sentence case on purpose — brand voice, unlike spec-translation's
+     uppercase label pill. */
+  .hotspot__tooltip-persona {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.2em 0.7em;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .hotspot__tooltip-link {
+    display: inline-block;
+    margin-top: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+{% endstylesheet %}
