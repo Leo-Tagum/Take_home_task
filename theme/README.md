@@ -1,3 +1,7 @@
+> **For Clearspec setup instructions, see the [repo-root README](../README.md).**
+> Everything below this line is the unmodified Shopify Skeleton theme template
+> docs, kept for reference (theme architecture conventions, CLI basics).
+
 <h1 align="center" style="position: relative;">
   <br>
     <img src="./assets/shoppy-x-ray.svg" alt="logo" width="200">

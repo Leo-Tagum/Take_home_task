@@ -1,3 +1,7 @@
+> **For Persona Manager setup instructions, see the [repo-root README](../README.md).**
+> Everything below this line is the unmodified Shopify Node app template docs,
+> kept for reference (tech stack, deployment, known CLI issues).
+
 # Shopify App Template for Node
 
 This is a template for building a [Shopify app](https://shopify.dev/docs/apps/getting-started) using Node and React. It contains the basics for building a Shopify app.
