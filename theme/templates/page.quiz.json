@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "main": {
+      "type": "quiz",
+      "settings": {},
+      "blocks": {
+        "beginner": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "🔧",
+            "label": "I'm building my first PC",
+            "subline": "First-time builder",
+            "tag": "persona:beginner"
+          }
+        },
+        "architect": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "📐",
+            "label": "I design buildings",
+            "subline": "Architecture student",
+            "tag": "persona:architect"
+          }
+        },
+        "video-editor": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "🎬",
+            "label": "I edit video",
+            "subline": "Video editor",
+            "tag": "persona:video-editor"
+          }
+        },
+        "student": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "🎒",
+            "label": "I need it for school",
+            "subline": "Everyday student",
+            "tag": "persona:student"
+          }
+        },
+        "teacher": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "🍎",
+            "label": "I teach and present",
+            "subline": "Teacher",
+            "tag": "persona:teacher"
+          }
+        },
+        "gamer": {
+          "type": "persona_option",
+          "settings": {
+            "icon": "🎮",
+            "label": "I game",
+            "subline": "Gamer",
+            "tag": "persona:gamer"
+          }
+        }
+      },
+      "block_order": ["beginner", "architect", "video-editor", "student", "teacher", "gamer"]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

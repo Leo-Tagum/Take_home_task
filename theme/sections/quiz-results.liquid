@@ -1,0 +1,24 @@
+{% comment %}
+  Section Rendering API target only — never appears in a template's
+  "order" array. assets/quiz.js fetches
+  `/collections/all/<persona-tag>?section_id=quiz-results`, which renders
+  this file with `collection` set to that persona-filtered view (Shopify
+  populates page-context objects from the URL regardless of whether the
+  section is wired into that URL's own template). Reuses product-card
+  exactly so results look identical to the real collection grid; capped at
+  12 so quiz.js has enough to apply budget preference without an
+  oversized payload.
+{% endcomment %}
+
+<div class="quiz-results-source">
+  {%- for product in collection.products limit: 12 -%}
+    {% render 'product-card', product: product %}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:general.quiz_results",
+  "settings": []
+}
+{% endschema %}

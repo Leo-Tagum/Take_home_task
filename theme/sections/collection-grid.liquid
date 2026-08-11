@@ -133,6 +133,13 @@
     letter-spacing: 0.02em;
   }
 
+  /* The base rule's `display: inline-flex` otherwise beats the UA
+     `[hidden] { display: none }` default, so the chip would render on
+     every pill instead of just the one JS un-hides. */
+  .persona-filter__recommended[hidden] {
+    display: none;
+  }
+
   .persona-filter.is-active .persona-filter__recommended {
     background-color: rgba(255, 255, 255, 0.25);
   }

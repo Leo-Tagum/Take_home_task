@@ -1,0 +1,400 @@
+{% comment %}
+  CUSTOM SECTION #4 — the Profession Finder quiz shell (standout feature
+  #1). Three questions, one at a time, all client-side (assets/quiz-logic.js
+  + assets/quiz.js). Q1's answers are merchant-editable blocks (so persona
+  copy stays consistent with sections/persona-picker.liquid without being
+  hardcoded twice); Q2/Q3 are static per the task spec — their tag mappings
+  are universal, not something a merchant would reasonably reconfigure.
+
+  data-step on the root drives which fieldset is visible (see the
+  {% stylesheet %} below) — assets/quiz.js just flips that attribute and
+  fetches sections/quiz-results.liquid via the Section Rendering API when
+  the shopper finishes.
+{% endcomment %}
+
+<div class="quiz-page">
+  <div class="quiz-page__intro">
+    <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+    <h1>{{ section.settings.title }}</h1>
+    {%- if section.settings.subtitle != blank -%}
+      <p class="quiz-page__subtitle">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="quiz" data-quiz data-step="1">
+    <div class="quiz-progress" aria-hidden="true">
+      <span class="quiz-progress__dot" data-progress-dot></span>
+      <span class="quiz-progress__dot" data-progress-dot></span>
+      <span class="quiz-progress__dot" data-progress-dot></span>
+    </div>
+
+    <button type="button" class="quiz__back" data-quiz-back>← Back</button>
+
+    <fieldset class="quiz-step" data-question="persona">
+      <legend>{{ section.settings.heading | default: 'What do you do?' }}</legend>
+      {%- if section.blocks.size > 0 -%}
+        <div class="quiz-options quiz-options--personas">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="quiz-option quiz-option--persona"
+              data-quiz-answer
+              data-question="persona"
+              data-value="{{ block.settings.tag }}"
+              {{ block.shopify_attributes }}
+            >
+              <span class="quiz-option__icon" aria-hidden="true">{{ block.settings.icon | default: '💻' }}</span>
+              <span class="quiz-option__label">{{ block.settings.label }}</span>
+              {%- if block.settings.subline != blank -%}
+                <span class="quiz-option__sub">{{ block.settings.subline }}</span>
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </fieldset>
+
+    <fieldset class="quiz-step" data-question="mobility">
+      <legend>Where will you use it?</legend>
+      <div class="quiz-options">
+        <button type="button" class="quiz-option" data-quiz-answer data-question="mobility" data-value="mobility:desktop-ok">
+          At my desk
+        </button>
+        <button type="button" class="quiz-option" data-quiz-answer data-question="mobility" data-value="mobility:portable">
+          Everywhere I go
+        </button>
+        <button type="button" class="quiz-option" data-quiz-answer data-question="mobility" data-value="mobility:portable">
+          Bit of both
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-question="budget">
+      <legend>What's your budget?</legend>
+      <div class="quiz-options">
+        <button type="button" class="quiz-option" data-quiz-answer data-question="budget" data-value="budget:low">
+          Under $800
+        </button>
+        <button type="button" class="quiz-option" data-quiz-answer data-question="budget" data-value="budget:mid">
+          $800&ndash;$1,500
+        </button>
+        <button type="button" class="quiz-option" data-quiz-answer data-question="budget" data-value="budget:high">
+          $1,500+
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="quiz-results" data-quiz-results>
+      <h2>Here's what fits you</h2>
+      <p class="quiz-results__note" data-quiz-note hidden>Closest matches for your budget.</p>
+      <p class="quiz-results__loading" data-quiz-loading hidden>Finding your matches…</p>
+
+      <div class="quiz-results__grid product-grid" data-quiz-results-grid></div>
+
+      <div class="quiz-results__fallback" data-quiz-fallback hidden>
+        <p>We're still stocking picks for you.</p>
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">Browse all computers</a>
+      </div>
+
+      <div class="quiz-results__actions" data-quiz-actions hidden>
+        <a class="btn btn--ghost" data-quiz-see-all href="{{ routes.all_products_collection_url }}">See all matches</a>
+        <button type="button" class="btn btn--ghost" data-quiz-retake>Retake the quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% comment %}
+  Two real asset files, not inline {% javascript %}: quiz-logic.js has to
+  exist as a standalone file so Task 10's vitest suite can `require()` it
+  directly in Node. Both `defer`, loaded in this order, so quiz-logic.js's
+  `window.ClearspecQuiz` is populated before quiz.js runs — deferred
+  scripts execute in document order.
+{% endcomment %}
+<script src="{{ 'quiz-logic.js' | asset_url }}" defer></script>
+<script src="{{ 'quiz.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .quiz-page {
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .quiz-page__intro {
+    max-width: 36rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .quiz-page__subtitle {
+    margin-top: var(--space-1);
+    color: var(--color-ink-soft);
+    font-size: 1.0625rem;
+  }
+
+  .quiz {
+    position: relative;
+    max-width: 44rem;
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  .quiz-progress {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: var(--space-3);
+  }
+
+  .quiz-progress__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border);
+    transition: background-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .quiz-progress__dot.is-current {
+    background-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .quiz-progress__dot.is-done {
+    background-color: var(--color-accent);
+  }
+
+  .quiz__back {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    border: none;
+    background: none;
+    color: var(--color-ink-soft);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .quiz__back:hover {
+    color: var(--color-accent);
+  }
+
+  .quiz[data-step="1"] .quiz__back {
+    display: none;
+  }
+
+  .quiz-step,
+  .quiz-results {
+    display: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  @keyframes quiz-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .quiz[data-step="1"] .quiz-step[data-question="persona"],
+  .quiz[data-step="2"] .quiz-step[data-question="mobility"],
+  .quiz[data-step="3"] .quiz-step[data-question="budget"],
+  .quiz[data-step="results"] .quiz-results {
+    display: block;
+    animation: quiz-step-in 0.35s var(--ease) both;
+  }
+
+  .quiz[data-step="results"] .quiz-progress {
+    display: none;
+  }
+
+  .quiz-step legend {
+    padding: 0;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .quiz-options--personas {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+
+  .quiz-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: var(--space-2);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease),
+      transform 0.15s var(--ease);
+  }
+
+  .quiz-option:hover {
+    border-color: var(--color-accent);
+  }
+
+  .quiz-option.is-selected {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    transform: scale(0.98);
+  }
+
+  .quiz-option--persona {
+    min-height: 6.5rem;
+    justify-content: center;
+  }
+
+  .quiz-option__icon {
+    font-size: 1.5rem;
+  }
+
+  .quiz-option__sub {
+    font-weight: 400;
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+  }
+
+  .quiz-results h2 {
+    font-size: 1.375rem;
+  }
+
+  .quiz-results__note,
+  .quiz-results__loading {
+    margin-top: var(--space-1);
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .quiz-results__grid {
+    margin-top: var(--space-3);
+  }
+
+  .quiz-results__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .quiz-results__fallback p {
+    color: var(--color-ink-soft);
+  }
+
+  .quiz-results__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  /* Both blocks above set `display` unconditionally, which otherwise beats
+     the UA `[hidden] { display: none }` default — without this override,
+     the fallback message and the success actions could render at the same
+     time instead of being mutually exclusive. */
+  .quiz-results__fallback[hidden],
+  .quiz-results__actions[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .quiz {
+      padding: var(--space-3);
+    }
+
+    .quiz__back {
+      top: var(--space-3);
+      right: var(--space-3);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.quiz",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:labels.eyebrow",
+      "default": "60-second quiz"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:labels.title",
+      "default": "Find your setup"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "t:labels.subtitle",
+      "default": "Answer three quick questions — no jargon, no guesswork."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.q1_heading",
+      "default": "What do you do?"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "persona_option",
+      "name": "t:general.persona_card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "t:labels.icon",
+          "info": "t:labels.icon_info",
+          "default": "💻"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:labels.label",
+          "default": "I use my computer for..."
+        },
+        {
+          "type": "text",
+          "id": "subline",
+          "label": "t:labels.subline",
+          "default": "Everyday use"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "t:labels.tag",
+          "info": "t:labels.tag_info",
+          "default": "persona:student"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8
+}
+{% endschema %}
