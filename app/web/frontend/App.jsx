@@ -4,6 +4,7 @@ import { NavMenu } from "@shopify/app-bridge-react";
 import Routes from "./Routes";
 
 import { QueryProvider, PolarisProvider } from "./components";
+import "./styles/app.css";
 
 export default function App() {
   // Any .tsx or .jsx files in /pages will become a route
@@ -17,9 +18,13 @@ export default function App() {
     <PolarisProvider>
       <BrowserRouter>
         <QueryProvider>
+          {/* The first anchor (rel="home") is App Bridge's breadcrumb target
+              for the app icon, not a visible item — no label needed. */}
           <NavMenu>
             <a href="/" rel="home" />
-            <a href="/pagename">{t("NavigationMenu.pageName")}</a>
+            <a href="/">{t("NavigationMenu.dashboard")}</a>
+            <a href="/translations">{t("NavigationMenu.translations")}</a>
+            <a href="/activity">{t("NavigationMenu.activity")}</a>
           </NavMenu>
           <Routes pages={pages} />
         </QueryProvider>

@@ -1,0 +1,176 @@
+/*
+ * Small, targeted overrides layered on top of Polaris — never fighting its
+ * palette or type scale, just giving the dashboard's two signature visuals
+ * (the coverage ring + the weighted breakdown bar) a presence Polaris's
+ * stock components don't have out of the box. Every color reference is a
+ * Polaris design token (--p-color-*), so this stays in step with the rest
+ * of Shopify admin in both density and hue.
+ */
+
+@keyframes cs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-coverage-card {
+  animation: cs-fade-up 420ms var(--p-motion-ease-out, ease-out) both;
+}
+
+/* Polaris's Card CSS module hashes its class name, so target it by
+   substring (`Polaris-Card_xxxxx`) rather than an exact selector. */
+.cs-coverage-card [class*="Polaris-Card"] {
+  transition: box-shadow 150ms var(--p-motion-ease, ease), transform 150ms var(--p-motion-ease, ease);
+}
+
+.cs-coverage-card:hover [class*="Polaris-Card"] {
+  box-shadow: var(--p-shadow-md, 0 2px 4px rgba(31, 33, 36, 0.1));
+  transform: translateY(-1px);
+}
+
+.cs-coverage-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--p-color-bg-subdued, #f1f2f4);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.cs-coverage-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--p-color-border-subdued, #e1e3e5);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+/* Coverage ring — the score, made visible as a filled arc instead of just a number. */
+.cs-ring {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cs-ring__value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-ring__number {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--p-color-text, #1f2124);
+}
+
+.cs-ring__indicator {
+  transition: stroke-dashoffset 900ms var(--p-motion-ease-out, ease-out);
+}
+
+/* Breakdown bar — the 40/breadth · 40/budget · 20/freshness weighting made legible at a glance. */
+.cs-breakdown {
+  display: flex;
+  gap: 4px;
+  height: 6px;
+}
+
+.cs-breakdown__segment {
+  display: block;
+  height: 100%;
+}
+
+/* The Tooltip activator wrapper Polaris inserts around .cs-breakdown__track. */
+.cs-breakdown__segment > span {
+  display: block;
+  height: 100%;
+}
+
+.cs-breakdown__track {
+  position: relative;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--p-color-bg-strong, #dde0e4);
+  overflow: hidden;
+  cursor: default;
+}
+
+.cs-breakdown__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--p-color-bg-interactive, #2463bc);
+  transition: width 700ms var(--p-motion-ease-out, ease-out);
+}
+
+/* Activity feed — a slim timeline: icon dot, connecting rail, summary + relative time. */
+.cs-activity-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cs-activity-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 4px;
+  border-radius: var(--p-border-radius-2, 8px);
+  transition: background-color 120ms var(--p-motion-ease, ease);
+}
+
+.cs-activity-row:hover {
+  background: var(--p-color-bg-subdued, #f6f6f7);
+}
+
+.cs-activity-row__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.cs-activity-row__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--p-color-bg-subdued, #f1f2f4);
+  flex-shrink: 0;
+}
+
+.cs-activity-row__line {
+  width: 1px;
+  flex: 1;
+  background: var(--p-color-border-subdued, #e1e3e5);
+  margin-top: 2px;
+}
+
+.cs-activity-row__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-coverage-card {
+    animation: none;
+  }
+  .cs-ring__indicator,
+  .cs-breakdown__fill {
+    transition: none;
+  }
+}

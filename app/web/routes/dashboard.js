@@ -58,6 +58,19 @@ router.get(
         alerts.push({ personaId: persona.id, personaName: persona.name, message });
       }
 
+      // Priced products only (a missing Shopify snapshot defaults to price
+      // 0, which would otherwise drag the low end of the range to $0) —
+      // frontend's "budget-fit line" (task8.md 8.2): "Covers $800–$2,400
+      // of a $600–$1,500 target."
+      const pricedProducts = products.filter((p) => p.price > 0);
+      const priceRange =
+        pricedProducts.length > 0
+          ? {
+              min: Math.min(...pricedProducts.map((p) => p.price)),
+              max: Math.max(...pricedProducts.map((p) => p.price)),
+            }
+          : null;
+
       return {
         id: persona.id,
         name: persona.name,
@@ -69,6 +82,7 @@ router.get(
         productCount: assignments.length,
         score,
         breakdown,
+        priceRange,
       };
     });
 
