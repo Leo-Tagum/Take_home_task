@@ -7,7 +7,11 @@ name = "app"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+# read_publications/write_publications added so the app (and the
+# import-computer-parts.js seed script) can publish products to the Online
+# Store sales channel — productCreate doesn't do this automatically, which
+# is why the 21 imported parts weren't showing/purchasable on the storefront.
+scopes = "write_products,read_publications,write_publications"
 
 [webhooks]
 api_version = "2026-10"
