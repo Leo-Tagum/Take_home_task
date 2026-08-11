@@ -9,6 +9,16 @@ Entry format:
 
 ---
 
+## Day 2 (deadline day) — Use-Case Advisor redesign: rows instead of cards
+
+1. **What I built:** replaced the 3×2 grid of icon-in-a-circle cards with a left-aligned, asymmetric layout — a narrow headline column above a full-width numbered list of persona rows (thin rule dividers, tabular index numbers, serif persona names over a sans descriptor caption, no borders/shadows/icon bubbles). Selecting a row holds a confirmed state for 380ms (accent border, bold name, arrow-to-check icon morph, other rows dimming) before the section swaps to the result, and the result now fades/slides in instead of snapping into view.
+
+2. **Why it works this way:** the previous grid's actual problem wasn't polish, it was that "colored icon circle + bold label + gray caption in an equal-weight card grid" is the single most common SaaS features-section pattern that exists — no amount of spacing/shadow tuning fixes that, the pattern itself has to go. Dropping the per-persona icons (real work from the prior session) was the right call once the row had a number and a serif name doing the identification work instead — keeping them would've meant three competing identity signals (icon + number + name) fighting for attention in a tight row. The step-count copy ("6 paths — choose one") is computed from `rules.length` in JS rather than hardcoded, specifically because a hardcoded "six" would silently go wrong the moment a merchant deactivates one persona rule in the admin app — a small thing, but the kind of bug that's invisible until someone actually deactivates a rule and never notices the copy is now lying.
+
+3. **To study further:** whether there's a lighter-weight way to prototype 2-3 layout directions before committing code (e.g. rough HTML/CSS variants side by side) rather than reasoning to one composition and building it directly — worked fine here because the "generic card grid" failure mode was easy to name precisely, but that won't always be true.
+
+---
+
 ## Day 2 (deadline day) — Homepage hero section, filling a gap the theme-pull surfaced
 
 1. **What I built:** `hero.liquid` + `section-hero.css` — the homepage hero the brief specifies (headline, subheading, dual CTAs, product image with technical-annotation callouts) — and wired it in as the first section on Home.
