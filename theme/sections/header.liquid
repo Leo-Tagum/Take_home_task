@@ -27,11 +27,13 @@
         My Setup
       </button>
 
-      {% if shop.customer_accounts_enabled %}
-        <shopify-account class="site-header__icon-link" menu="{{ section.settings.customer_account_menu }}">
-          {{ 'icon-account.svg' | inline_asset_content }}
-        </shopify-account>
-      {% endif %}
+      {% comment %}
+        No customer-account icon here on purpose: Clearspec's My Setup is a
+        localStorage-only, no-login feature by design (see design doc §2) —
+        Shopify customer accounts aren't part of this product's scope, and
+        the <shopify-account> element pulls in Shop.app auth calls this dev
+        store isn't configured for (404 menu lookup, blocked frame, 403s).
+      {% endcomment %}
 
       <a class="site-header__icon-link site-header__cart" href="{{ routes.cart_url }}" aria-label="Cart">
         {{ 'icon-cart.svg' | inline_asset_content }}
@@ -168,12 +170,6 @@
       "id": "sticky",
       "label": "t:labels.sticky_header",
       "default": true
-    },
-    {
-      "type": "link_list",
-      "id": "customer_account_menu",
-      "label": "t:labels.customer_account_menu",
-      "default": "customer-account-main-menu"
     }
   ]
 }
