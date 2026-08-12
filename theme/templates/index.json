@@ -12,146 +12,111 @@
     "hero": {
       "type": "hero",
       "blocks": {
-        "gpu": {
-          "type": "annotation",
-          "settings": {
-            "label": "RTX-class graphics",
-            "position": "top-right"
-          }
+        "callout-1": {
+          "type": "callout",
+          "settings": { "label": "Ryzen 7 8700G", "corner": "top-right" }
         },
-        "memory": {
-          "type": "annotation",
-          "settings": {
-            "label": "32GB memory",
-            "position": "bottom-left"
-          }
+        "callout-2": {
+          "type": "callout",
+          "settings": { "label": "RTX 4060", "corner": "bottom-left" }
         }
       },
-      "block_order": [
-        "gpu",
-        "memory"
-      ],
+      "block_order": ["callout-1", "callout-2"],
       "settings": {
-        "heading": "Build for what you do.",
-        "subheading": "PurposeBuilt computers are configured around your work—not a wall of specifications.",
-        "primary_cta_label": "Find My Build →",
-        "primary_cta_link": "#use-case-quiz",
-        "secondary_cta_label": "Browse Computers",
-        "secondary_cta_link": "shopify://collections/all",
-        "supporting_statement": "Choose your use case. Get a recommended build. Understand why.",
-        "color_scheme": "scheme-2",
-        "padding_top": 56,
-        "padding_bottom": 40
+        "color_scheme": "scheme-1",
+        "eyebrow": "Purposebuilt / Advisor",
+        "heading": "Machines matched to the work, not the other way around.",
+        "subheading": "<p>Answer two questions. Get a build reasoned out in plain language, specs included — no part-number guesswork.</p>",
+        "button_label_1": "Take the 60-second advisor",
+        "button_link_1": "/#use-case-quiz",
+        "button_label_2": "Browse all builds",
+        "button_link_2": "shopify://collections/all",
+        "padding_top": 64,
+        "padding_bottom": 64
       }
     },
     "use_case_quiz": {
       "type": "use-case-quiz",
       "settings": {
-        "step_label": "Use-Case Advisor",
-        "heading": "What will you be using it for?",
-        "subheading": "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing.",
-        "restart_label": "Start over",
-        "empty_state_text": "We're still setting up recommendations for this store — check back soon.",
-        "color_scheme": "",
-        "padding_top": 48,
-        "padding_bottom": 48
-      }
-    },
-    "software_spotlight": {
-      "type": "software-spotlight",
-      "blocks": {
-        "cad": {
-          "type": "example",
-          "settings": {
-            "category": "Design & CAD",
-            "names": "Revit, AutoCAD, SketchUp"
-          }
-        },
-        "dev": {
-          "type": "example",
-          "settings": {
-            "category": "Dev tools",
-            "names": "VS Code, Docker, Android Studio"
-          }
-        },
-        "everyday": {
-          "type": "example",
-          "settings": {
-            "category": "Everyday",
-            "names": "Google Workspace, Zoom, Canva"
-          }
-        }
-      },
-      "block_order": [
-        "cad",
-        "dev",
-        "everyday"
-      ],
-      "settings": {
-        "heading": "We don't just sell hardware",
-        "body": "Every recommendation includes the software that actually matters for what you're doing — not just the machine to run it on.",
-        "button_label": "Get your recommendation",
-        "button_link": "",
-        "color_scheme": "",
-        "padding_top": 48,
-        "padding_bottom": 48
+        "color_scheme": "scheme-2",
+        "eyebrow": "Purposebuilt / Advisor",
+        "heading": "What's it mainly for?",
+        "budget_heading": "What's the budget like?",
+        "empty_state_text": "The advisor is being tuned up — check back soon.",
+        "padding_top": 72,
+        "padding_bottom": 72
       }
     },
     "spec_tier_explainer": {
       "type": "spec-tier-explainer",
       "blocks": {
-        "starter": {
-          "type": "tier",
-          "settings": {
-            "name": "Starter",
-            "description": "Smooth for everyday use — browsing, streaming, schoolwork.",
-            "best_for": "Everyday tasks, no heavy software"
-          }
-        },
-        "balanced": {
-          "type": "tier",
-          "settings": {
-            "name": "Balanced",
-            "description": "Handles multitasking and lighter creative or dev work without slowdown.",
-            "best_for": "Coding, light editing, multitasking"
-          }
-        },
-        "performance": {
-          "type": "tier",
-          "settings": {
-            "name": "Performance",
-            "description": "Built for demanding software — CAD, 3D rendering, video editing.",
-            "best_for": "CAD, rendering, video work"
-          }
-        },
-        "pro": {
-          "type": "tier",
-          "settings": {
-            "name": "Pro",
-            "description": "The most headroom, for the heaviest workloads and largest projects.",
-            "best_for": "Heavy simulation, large-scale production"
-          }
-        }
+        "tier-starter": { "type": "tier", "settings": { "slug": "starter", "name": "Starter", "for_who": "Browsing, documents, email, light coursework — nothing that needs to sweat.", "cpu": "Ryzen 5 8500G", "gpu": "Integrated", "ram": "16GB" } },
+        "tier-balanced": { "type": "tier", "settings": { "slug": "balanced", "name": "Balanced", "for_who": "Everyday multitasking plus the occasional heavier app — a solid all-rounder.", "cpu": "Ryzen 7 8700G", "gpu": "RTX 4060", "ram": "32GB" } },
+        "tier-performance": { "type": "tier", "settings": { "slug": "performance", "name": "Performance", "for_who": "Sustained creative or technical work — renders, builds, and simulations that take a while.", "cpu": "Ryzen 7 7800X3D", "gpu": "RTX 4070", "ram": "32GB" } },
+        "tier-pro": { "type": "tier", "settings": { "slug": "pro", "name": "Pro", "for_who": "No compromises — the heaviest software you run, run comfortably.", "cpu": "Ryzen 9 7950X", "gpu": "RTX 4080", "ram": "64GB" } }
       },
-      "block_order": [
-        "starter",
-        "balanced",
-        "performance",
-        "pro"
-      ],
+      "block_order": ["tier-starter", "tier-balanced", "tier-performance", "tier-pro"],
       "settings": {
-        "heading": "Four tiers, explained plainly",
-        "subheading": "No jargon — just what each tier is actually good for.",
-        "color_scheme": "",
-        "padding_top": 48,
-        "padding_bottom": 48
+        "color_scheme": "scheme-1",
+        "eyebrow": "Purposebuilt / Tiers",
+        "heading": "Four tiers, plain language",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "software_spotlight": {
+      "type": "software-spotlight",
+      "blocks": {
+        "sw-1": { "type": "software", "settings": { "track": "Creative", "name": "Adobe Photoshop", "why": "Large canvas + many layers stays responsive instead of stuttering." } },
+        "sw-2": { "type": "software", "settings": { "track": "Engineering", "name": "Revit + Twinmotion", "why": "Full render passes without locking up the rest of your session." } },
+        "sw-3": { "type": "software", "settings": { "track": "Engineering", "name": "SolidWorks", "why": "Complex assemblies rotate and update in real time." } },
+        "sw-4": { "type": "software", "settings": { "track": "Computer Science", "name": "Docker + Android Studio", "why": "Multiple containers and an emulator running side by side, no swap-thrash." } }
+      },
+      "block_order": ["sw-1", "sw-2", "sw-3", "sw-4"],
+      "settings": {
+        "color_scheme": "scheme-2",
+        "eyebrow": "Purposebuilt / Verified",
+        "heading": "Built and tested against the software you'll actually run",
+        "button_label": "Find your build",
+        "button_link": "/#use-case-quiz",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Recently added",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "color_scheme": "scheme-1",
+        "full_width": false,
+        "show_view_all": true,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "swipe_on_mobile": false,
+        "image_ratio": "adapt",
+        "image_shape": "default",
+        "show_secondary_image": true,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "padding_top": 44,
+        "padding_bottom": 36
       }
     }
   },
   "order": [
     "hero",
     "use_case_quiz",
+    "spec_tier_explainer",
     "software_spotlight",
-    "spec_tier_explainer"
+    "featured_collection"
   ]
 }

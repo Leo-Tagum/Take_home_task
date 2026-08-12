@@ -30,8 +30,15 @@ export async function getDashboardSummary(shopId) {
       )
     );
 
-  const { hardGaps, staleRules, totalRegistrySize, coveredCount } =
-    await getCoverageGaps(shopId);
+  const {
+    hardGaps,
+    partialGaps,
+    staleRules,
+    totalRegistrySize,
+    coveredCount,
+    totalTierCombos,
+    coveredTierCombos,
+  } = await getCoverageGaps(shopId);
 
   const recentActivity = await listActivityLog(shopId, {
     limit: RECENT_ACTIVITY_LIMIT,
@@ -43,10 +50,14 @@ export async function getDashboardSummary(shopId) {
       totalUseCases: totalRegistrySize,
       coveredUseCases: coveredCount,
       gapCount: hardGaps.length,
+      partialGapCount: partialGaps.length,
+      totalTierCombos,
+      coveredTierCombos,
       staleCount: staleRules.length,
       editedRecentlyCount,
     },
     gaps: hardGaps,
+    partialGaps,
     staleRules,
     recentActivity,
   };

@@ -64,13 +64,15 @@ Considered adding a second matching factor — budget tier ("cheap" vs. "best pe
 
 **Why:** a second factor isn't a small add-on — it either means writing distinct content for every persona × budget combination (3x the content work for 18 rows instead of 6), or replacing the simple rules lookup with a scoring/weighting engine to combine factors. The latter directly undoes the "rules table over AI/NLP — simpler, more explainable to a panel" decision above; a scoring algorithm reintroduces most of the complexity that decision was meant to avoid. It also means more quiz questions before the customer sees a result, which works against the deliberate "don't overload the consumer" framing behind the use-case-first flow. Same category of tradeoff as leaving free-text/NLP input out of scope: a real, honest limitation of a v1 tool, not an oversight.
 
+**Revisited during the front-end redesign:** added the budget tier back in as a second matching factor, without the scoring engine this section worried about. The key realization: `specTier` was already a required field on every rule (starter/balanced/performance/pro) — it was just never used as an *input*, only ever the fixed output for a persona. Widening the quiz to ask persona + budget and matching on `(useCaseSlug, specTier)` together reuses that existing column, so it needed no new schema/migration — just loosening `rulesService.js`'s duplicate-active-rule check from "one active rule per persona" to "one active rule per persona per tier," and extending `coverageGapService.js` so merchant-facing coverage gaps are measured across the full persona × tier grid (24 combos), not just the 6 personas. Still no scoring/weighting: the lookup is still a direct equality match, just on two keys instead of one. The "more quiz questions" cost is real and accepted — mitigated by keeping the second question a single tap, same interaction cost as the first, and by having the quiz fall back to the nearest tier a persona *does* have covered rather than a dead end when a merchant hasn't filled in every cell of the grid.
+
 ## Tradeoffs
 
 ## What I'd improve with more time
 
 - Migrate auth from the redirect flow to token exchange, Shopify's current recommended pattern for embedded apps (see tradeoff above) — would mean implementing it against `@shopify/shopify-api` directly rather than the Express template's default wiring.
 - Multi-select use cases (a customer isn't always exactly one persona — e.g. a CS student who also edits video) with a ranked or blended recommendation instead of a single best match.
-- Budget-aware ranking — let the customer nudge the recommendation toward cheaper or higher-performance, once the single-factor rules approach has proven out and there's room to add a scoring layer without abandoning the "simple, explainable" rules-table approach.
+- ~~Budget-aware ranking~~ — done: see "Revisited during the front-end redesign" above. What's still missing is *ranking* rather than exact-match-with-fallback — e.g. weighting how far a fallback tier is from what the customer actually asked for, instead of just picking the nearest one that exists.
 
 ### Personalized loyalty/upgrade recommendations (returning customers)
 

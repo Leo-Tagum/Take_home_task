@@ -61,6 +61,10 @@ export default function Dashboard() {
                   label="Use cases covered"
                   value={`${data.stats.coveredUseCases} / ${data.stats.totalUseCases}`}
                 />
+                <StatTile
+                  label="Budget tiers covered"
+                  value={`${data.stats.coveredTierCombos} / ${data.stats.totalTierCombos}`}
+                />
                 <StatTile label="Coverage gaps" value={data.stats.gapCount} />
                 <StatTile label="Stale rules (90+ days)" value={data.stats.staleCount} />
                 <StatTile label="Edited in last 30 days" value={data.stats.editedRecentlyCount} />
@@ -82,6 +86,37 @@ export default function Dashboard() {
                           <Link to={`/rules/new?useCaseSlug=${gap.slug}&useCaseLabel=${encodeURIComponent(gap.label)}`}>
                             create a rule
                           </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </Stack>
+                </Banner>
+              )}
+
+              {data.partialGaps.length > 0 && (
+                <Banner
+                  title={`${data.partialGaps.length} use case${data.partialGaps.length === 1 ? "" : "s"} are missing a budget tier`}
+                  status="warning"
+                >
+                  <Stack vertical spacing="tight">
+                    <Text as="p">
+                      The quiz matches on use case and budget together — a customer who picks one of these but a
+                      missing tier falls back to the nearest tier that exists, not the tier they actually asked for:
+                    </Text>
+                    <ul>
+                      {data.partialGaps.map((gap) => (
+                        <li key={gap.slug}>
+                          {gap.label} — missing{" "}
+                          {gap.missingTiers
+                            .map((tier) => (
+                              <Link
+                                key={tier.slug}
+                                to={`/rules/new?useCaseSlug=${gap.slug}&useCaseLabel=${encodeURIComponent(gap.label)}&specTier=${tier.slug}`}
+                              >
+                                {tier.label}
+                              </Link>
+                            ))
+                            .reduce((prev, curr) => [prev, ", ", curr])}
                         </li>
                       ))}
                     </ul>

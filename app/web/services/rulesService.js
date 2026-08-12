@@ -90,22 +90,30 @@ function validateRuleShape(effective) {
 }
 
 /**
- * Blocks a second active rule for the same use case — the quiz's matching
- * logic takes the first match it finds, so two active rules for one
- * persona is a silent, confusing ambiguity rather than a hard error at
- * write time. excludeRuleId lets an update re-save its own row without
- * tripping on itself.
+ * Blocks a second active rule for the same (use case, spec tier) pair — the
+ * quiz matches on persona *and* budget tier (see APP_DECISIONS.md, "Persona
+ * + budget tier matching"), so a persona can have up to one active rule per
+ * spec tier (starter/balanced/performance/pro) rather than just one active
+ * rule overall. Two active rules at the same persona+tier would be a silent,
+ * confusing ambiguity rather than a hard error at write time. excludeRuleId
+ * lets an update re-save its own row without tripping on itself.
  * @param {string} shopId
  * @param {string} useCaseSlug
+ * @param {"starter" | "balanced" | "performance" | "pro"} specTier
  * @param {number} [excludeRuleId]
  */
-async function assertNoDuplicateActiveSlug(shopId, useCaseSlug, excludeRuleId) {
-  const conditions = [eq(rules.shopId, shopId), eq(rules.useCaseSlug, useCaseSlug), eq(rules.isActive, true)];
+async function assertNoDuplicateActiveRule(shopId, useCaseSlug, specTier, excludeRuleId) {
+  const conditions = [
+    eq(rules.shopId, shopId),
+    eq(rules.useCaseSlug, useCaseSlug),
+    eq(rules.specTier, specTier),
+    eq(rules.isActive, true),
+  ];
   const matches = await db.select().from(rules).where(and(...conditions));
   const conflict = matches.find((row) => row.id !== excludeRuleId);
   if (conflict) {
     throw new ValidationError(
-      `An active rule for this use case already exists (id ${conflict.id}) — edit it instead of creating a duplicate.`
+      `An active rule for this use case at the ${specTier} tier already exists (id ${conflict.id}) — edit it instead of creating a duplicate.`
     );
   }
 }
@@ -143,7 +151,7 @@ export async function createRule(shopId, data, actor = null) {
   const writable = pickWritableFields(data);
   validateRuleShape(writable);
   if (writable.isActive !== false) {
-    await assertNoDuplicateActiveSlug(shopId, writable.useCaseSlug);
+    await assertNoDuplicateActiveRule(shopId, writable.useCaseSlug, writable.specTier);
   }
 
   return db.transaction(async (tx) => {
@@ -194,7 +202,7 @@ export async function updateRule(shopId, id, data, actor = null) {
   const effective = { ...existing, ...writable, specSummary: { ...existingSpecSummary, ...writable.specSummary } };
   validateRuleShape(effective);
   if (effective.isActive) {
-    await assertNoDuplicateActiveSlug(shopId, effective.useCaseSlug, id);
+    await assertNoDuplicateActiveRule(shopId, effective.useCaseSlug, effective.specTier, id);
   }
 
   return db.transaction(async (tx) => {

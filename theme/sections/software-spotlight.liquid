@@ -1,47 +1,39 @@
 {{ 'section-software-spotlight.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
+  .spotlight-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
   }
 {%- endstyle -%}
 
-{%- comment -%}
-  Standalone trust-building moment for the "hardware + software bundled as
-  one recommendation" originality angle (APP_DECISIONS.md) — the quiz result
-  also shows software, but this gives the idea its own real screen space on
-  the Home page, not just a footnote inside the quiz.
-{%- endcomment -%}
-<div class="color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
-  <div class="page-width software-spotlight">
-    <div class="software-spotlight__text">
-      <h2>{{ section.settings.heading | default: "We don't just sell hardware" }}</h2>
-      <p>
-        {{ section.settings.body | default: "Every recommendation includes the software that actually matters for what you're doing — not just the machine to run it on." }}
-      </p>
+<div class="spotlight-section color-{{ section.settings.color_scheme }} spotlight-{{ section.id }} gradient">
+  <div class="page-width">
+    <div class="spotlight__head">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="pb-eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="spotlight__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
       {%- if section.settings.button_label != blank -%}
-        <a href="{{ section.settings.button_link | default: '#use-case-quiz' }}" class="button button--primary">
+        <a href="{{ section.settings.button_link | default: '/#use-case-quiz' }}" class="button button--secondary spotlight__cta">
           {{ section.settings.button_label }}
         </a>
       {%- endif -%}
     </div>
-    <div class="software-spotlight__examples">
+
+    <div class="spotlight__grid">
       {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when 'example' -%}
-            <div class="software-example" {{ block.shopify_attributes }}>
-              <p class="software-example__category">{{ block.settings.category }}</p>
-              <p class="software-example__names">{{ block.settings.names }}</p>
-            </div>
-        {%- endcase -%}
+        {%- if block.type == 'software' -%}
+          <div class="software-card software-card--spotlight" {{ block.shopify_attributes }}>
+            <p class="pb-mono software-card__track">{{ block.settings.track }}</p>
+            <p class="software-card__name">{{ block.settings.name }}</p>
+            <p class="software-card__why">{{ block.settings.why }}</p>
+          </div>
+        {%- endif -%}
       {%- endfor -%}
     </div>
   </div>
@@ -54,22 +46,28 @@
   "class": "section",
   "settings": [
     {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Purposebuilt / Verified"
+    },
+    {
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "We don't just sell hardware"
-    },
-    {
-      "type": "textarea",
-      "id": "body",
-      "label": "Body text",
-      "default": "Every recommendation includes the software that actually matters for what you're doing — not just the machine to run it on."
+      "default": "Built and tested against the software you'll actually run"
     },
     {
       "type": "text",
       "id": "button_label",
       "label": "Button label",
-      "default": "Get your recommendation"
+      "default": "Find your build"
     },
     {
       "type": "url",
@@ -77,43 +75,34 @@
       "label": "Button link"
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "scheme-2"
-    },
-    {
-      "type": "header",
-      "content": "Section padding"
-    },
-    {
       "type": "range",
       "id": "padding_top",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Padding top",
-      "default": 48
+      "label": "Top padding",
+      "default": 72
     },
     {
       "type": "range",
       "id": "padding_bottom",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Padding bottom",
-      "default": 48
+      "label": "Bottom padding",
+      "default": 72
     }
   ],
   "blocks": [
     {
-      "type": "example",
-      "name": "Software example",
+      "type": "software",
+      "name": "Software",
       "settings": [
-        { "type": "text", "id": "category", "label": "Category", "default": "Design & CAD" },
-        { "type": "text", "id": "names", "label": "Example software", "default": "Revit, AutoCAD, SketchUp" }
+        { "type": "text", "id": "track", "label": "Track", "default": "Creative" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Adobe Photoshop" },
+        { "type": "text", "id": "why", "label": "Why it's here", "default": "Large canvas + many layers stays responsive instead of stuttering." }
       ]
     }
   ],
@@ -121,9 +110,10 @@
     {
       "name": "Software spotlight",
       "blocks": [
-        { "type": "example", "settings": { "category": "Design & CAD", "names": "Revit, AutoCAD, SketchUp" } },
-        { "type": "example", "settings": { "category": "Dev tools", "names": "VS Code, Docker, Android Studio" } },
-        { "type": "example", "settings": { "category": "Everyday", "names": "Google Workspace, Zoom, Canva" } }
+        { "type": "software", "settings": { "track": "Creative", "name": "Adobe Photoshop", "why": "Large canvas + many layers stays responsive instead of stuttering." } },
+        { "type": "software", "settings": { "track": "Engineering", "name": "Revit + Twinmotion", "why": "Full render passes without locking up the rest of your session." } },
+        { "type": "software", "settings": { "track": "Engineering", "name": "SolidWorks", "why": "Complex assemblies rotate and update in real time." } },
+        { "type": "software", "settings": { "track": "Computer Science", "name": "Docker + Android Studio", "why": "Multiple containers and an emulator running side by side, no swap-thrash." } }
       ]
     }
   ]

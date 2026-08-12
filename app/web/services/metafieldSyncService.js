@@ -44,6 +44,7 @@ export async function syncRulesToMetafield(shopId) {
     rules: activeRules.map((rule) => ({
       useCase: rule.useCaseSlug,
       useCaseLabel: rule.useCaseLabel,
+      track: rule.track,
       specTier: rule.specTier,
       productTag: rule.productTag,
       reason: rule.reasonPlain,

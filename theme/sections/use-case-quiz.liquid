@@ -1,131 +1,119 @@
-{{ 'quiz.css' | asset_url | stylesheet_tag }}
+{{ 'section-use-case-quiz.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
+  .quiz-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
   }
 {%- endstyle -%}
 
-{%- comment -%}
-  The standout interactive feature (see docs/specs/storefront-quiz-and-recommendation.md).
-  Rules come from the shop metafield synced by the embedded app — parsed
-  once client-side, no live network call per quiz submission (see
-  APP_DECISIONS.md, "Theme <-> app connector"). If a persona has no active
-  rule, it simply won't appear as a quiz option — the storefront only ever
-  offers use cases it can actually answer.
-{%- endcomment -%}
-<div id="use-case-quiz" class="quiz color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
-  <div class="page-width quiz__container">
-    <div class="quiz__intro" data-quiz-step="intro">
-      <div class="quiz__intro-header">
-        <p class="quiz__eyebrow">{{ section.settings.step_label | default: "Use-Case Advisor" }}</p>
-        <h2 class="quiz__heading">{{ section.settings.heading | default: "What will you be using it for?" }}</h2>
-        <p class="quiz__subheading">
-          {{ section.settings.subheading | default: "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing." }}
-        </p>
+{%- liquid
+  assign rules_metafield = shop.metafields.custom.pc_advisor_rules.value
+  assign rules_json = '[]'
+  if rules_metafield.rules
+    assign rules_json = rules_metafield.rules | json
+  endif
+-%}
+
+<div id="use-case-quiz" class="quiz-section color-{{ section.settings.color_scheme }} quiz-{{ section.id }} gradient">
+  <div class="page-width">
+    <div class="quiz" data-quiz>
+
+      <div class="quiz__intro" data-quiz-step="persona">
+        <p class="pb-eyebrow">{{ section.settings.eyebrow | default: 'Purposebuilt / Advisor' }}</p>
+        <h2 class="quiz__heading">{{ section.settings.heading | default: "What's it mainly for?" }}</h2>
+        <p class="pb-step-tag" data-quiz-paths-label>Loading…</p>
+        <div class="quiz__options" data-quiz-persona-options></div>
       </div>
-      <p class="quiz__paths-label" data-quiz-paths-label aria-hidden="true"></p>
-      <div class="quiz__paths" data-quiz-options aria-live="polite" role="group" aria-label="Use cases"></div>
-    </div>
 
-    <div class="quiz__result" data-quiz-step="result" hidden>
-      <div class="quiz__result-content" data-quiz-result-content></div>
-      <button type="button" class="quiz__restart link" data-quiz-restart>
-        {{ section.settings.restart_label | default: "Start over" }}
-      </button>
-    </div>
+      <div class="quiz__budget" data-quiz-step="budget" hidden>
+        <button type="button" class="quiz__back" data-quiz-back>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg>
+          Back
+        </button>
+        <p class="pb-step-tag">Step 2 of 2</p>
+        <h2 class="quiz__heading">{{ section.settings.budget_heading | default: "What's the budget like?" }}</h2>
+        <div class="quiz__options quiz__options--budget" data-quiz-budget-options></div>
+      </div>
 
-    <div class="quiz__empty" data-quiz-step="empty" hidden>
-      <p>
-        {{ section.settings.empty_state_text | default: "We're still setting up recommendations for this store — check back soon." }}
-      </p>
+      <div class="quiz__result pb-panel" data-quiz-step="result" hidden data-track="general">
+        <div data-quiz-result-content></div>
+        <button type="button" class="quiz__restart" data-quiz-restart>Start over</button>
+      </div>
+
+      <div class="quiz__empty" data-quiz-step="empty" hidden>
+        <p>{{ section.settings.empty_state_text | default: 'The advisor is being tuned up — check back soon.' }}</p>
+      </div>
+
+      <script type="application/json" data-quiz-rules>
+        {{ rules_json }}
+      </script>
     </div>
   </div>
 </div>
 
-<script type="application/json" data-quiz-rules>
-  {{ shop.metafields.custom.pc_advisor_rules.value | json }}
-</script>
 <script src="{{ 'quiz.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {
-  "name": "Use-case quiz",
+  "name": "Use-case advisor",
   "tag": "section",
   "class": "section",
   "settings": [
     {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    },
+    {
       "type": "text",
-      "id": "step_label",
-      "label": "Eyebrow label",
-      "default": "Use-Case Advisor"
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Purposebuilt / Advisor"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
-      "default": "What will you be using it for?"
-    },
-    {
-      "type": "textarea",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Tell us what you're working on and we'll point you at the right setup — plain language, no spec-sheet guessing."
+      "label": "Step 1 heading",
+      "default": "What's it mainly for?"
     },
     {
       "type": "text",
-      "id": "restart_label",
-      "label": "Restart button label",
-      "default": "Start over"
+      "id": "budget_heading",
+      "label": "Step 2 heading",
+      "default": "What's the budget like?"
     },
     {
-      "type": "textarea",
+      "type": "text",
       "id": "empty_state_text",
       "label": "Empty state text",
-      "default": "We're still setting up recommendations for this store — check back soon."
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme",
-      "default": "scheme-1"
-    },
-    {
-      "type": "header",
-      "content": "Section padding"
+      "default": "The advisor is being tuned up — check back soon."
     },
     {
       "type": "range",
       "id": "padding_top",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Padding top",
-      "default": 48
+      "label": "Top padding",
+      "default": 64
     },
     {
       "type": "range",
       "id": "padding_bottom",
       "min": 0,
-      "max": 100,
+      "max": 120,
       "step": 4,
       "unit": "px",
-      "label": "Padding bottom",
-      "default": 48
+      "label": "Bottom padding",
+      "default": 64
     }
   ],
   "presets": [
     {
-      "name": "Use-case quiz"
+      "name": "Use-case advisor"
     }
   ]
 }

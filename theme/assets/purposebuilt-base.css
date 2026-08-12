@@ -1,0 +1,89 @@
+/**
+ * Purposebuilt "Spec Sheet" design system — shared primitives reused across
+ * the custom sections (hero, use-case advisor, spec-tier explainer,
+ * software spotlight, product editorial). Loaded globally in theme.liquid
+ * so every section can reach for the same eyebrow/panel/spec-table
+ * vocabulary instead of reinventing it per section. See the design proposal
+ * (LEARNING_LOG.md) for the rationale: hairline panels + corner registration
+ * marks instead of soft cards/shadows, mono for data, sans for prose.
+ */
+
+.pb-eyebrow {
+  font-family: var(--font-mono-family);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--color-teal));
+  margin: 0 0 0.8rem;
+}
+
+/* Registration-bracket panel — the recurring "this is being measured, not
+   just decorated" motif from the design proposal. Add `.pb-panel` to any
+   container and it gets hairline corner marks in the teal accent. */
+.pb-panel {
+  position: relative;
+}
+.pb-panel::before,
+.pb-panel::after,
+.pb-panel .pb-bracket {
+  content: '';
+  position: absolute;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid rgb(var(--color-teal));
+  opacity: 0.75;
+  pointer-events: none;
+}
+.pb-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.pb-panel::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.pb-mono {
+  font-family: var(--font-mono-family);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label/value spec row — reason in prose, spec in mono, never interleaved. */
+.pb-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pb-spec-table tr {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+}
+.pb-spec-table tr:last-child {
+  border-bottom: none;
+}
+.pb-spec-table th,
+.pb-spec-table td {
+  text-align: left;
+  padding: 1rem 0;
+  font-size: 1.4rem;
+}
+.pb-spec-table th {
+  font-weight: 500;
+  color: rgba(var(--color-foreground), 0.65);
+  width: 34%;
+}
+.pb-spec-table td {
+  font-family: var(--font-mono-family);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step tag — quiz "STEP 1 OF 2" style progress marker, mono/uppercase to
+   match the eyebrow vocabulary without competing with it (smaller, muted). */
+.pb-step-tag {
+  font-family: var(--font-mono-family);
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(var(--color-foreground), 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-panel * {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
