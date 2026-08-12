@@ -1,8 +1,9 @@
 {% doc %}
   Renders one product as a card: image, title, price, an optional
-  plain-English benefit line, persona badges, and an "Add to My Setup"
-  button. Every grid in the theme (featured products, collection, quiz
-  results) reuses this snippet instead of hand-rolling its own markup.
+  plain-English benefit line, persona badges, and an "Add to My Setup" /
+  "Add to My Build" tracker button. Every grid in the theme (featured
+  products, collection, quiz results) reuses this snippet instead of
+  hand-rolling its own markup.
 
   @param {product} product - The product to render
 
@@ -15,27 +16,15 @@
   assign widths = '360,540,720,900' | split: ','
   assign benefit_line = product.metafields.clearspec.benefit_line
 
-  # `category:` tag drives the My Setup slot this product fills in (Task 5).
-  # Only one of the drawer's 6 fixed slots (snippets/setup-drawer.liquid) is
-  # a real "Add to My Setup" target — a component tagged e.g. `category:gpu`
-  # (task10.md 10.3's hero GPU/RAM/SSD) falls outside that list, and
-  # my-setup.js's handleAdd() silently no-ops on an unknown category, so
-  # without this check the button would render enabled but do nothing on
-  # click. Treating an unrecognized category as blank routes it through the
-  # same `category == blank` disabled state below instead.
-  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
-  assign category = ''
   # `budget:` tag lets Task 4's quiz JS filter fetched cards client-side —
   # stamped as data-budget below since the quiz results are never rendered
   # through Liquid on the page that displays them (fetched HTML, parsed).
+  # ("Add to My Setup"/"Add to My Build" used to compute its own
+  # `category:` tag here too — now shared via
+  # snippets/product-tracker-button.liquid, see that file's doc comment
+  # for why.)
   assign budget = ''
   for tag in product.tags
-    if tag contains 'category:'
-      assign tag_category = tag | remove_first: 'category:' | strip
-      if setup_categories contains tag_category
-        assign category = tag_category
-      endif
-    endif
     if tag contains 'budget:'
       assign budget = tag | remove_first: 'budget:' | strip
     endif
@@ -92,21 +81,7 @@
       {% endif -%}
     </p>
 
-    <button
-      type="button"
-      class="btn btn--ghost product-card__setup-btn"
-      data-setup-add
-      data-category="{{ category }}"
-      data-handle="{{ product.handle }}"
-      data-title="{{ product.title | escape }}"
-      data-url="{{ product.url }}"
-      data-image="{% if image %}{{ image | image_url: width: 200 }}{% endif %}"
-      {%- if category == blank %}
-        disabled
-      {% endif %}
-    >
-      Add to My Setup
-    </button>
+    {% render 'product-tracker-button', product: product, wrapper_class: 'product-card__setup-btn' %}
   </div>
 </div>
 

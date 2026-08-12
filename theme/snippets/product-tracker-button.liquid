@@ -1,0 +1,99 @@
+{% doc %}
+  Renders exactly one relevant "Add to My Setup" / "Add to My Build" button
+  for a product, based on its `category:` tag — plus, when neither feature
+  applies, a disabled button with a caption explaining why. Single source
+  of truth for both category allow-lists, so product-main.liquid and
+  product-card.liquid can't drift the way d7813e1 ("fix(theme): ignore
+  unrecognized category tags for My Setup button") had to fix once already.
+  Renamed from setup-add-button.liquid when My Build
+  (docs/plans/2026-08-13-my-build-design.md) added a second tracker feature
+  that needed the same routing logic.
+
+  Before setup-add-button.liquid existed, a disabled button carried no
+  explanation at all — indistinguishable, to a shopper, from a genuinely
+  broken click. Both read as "I click it, nothing happens." This snippet's
+  whole job is to make sure a *correctly* disabled button never reads that
+  way, now for two features instead of one.
+
+  @param {product} product
+  @param {string} [wrapper_class] - spacing/context class for the outer element
+
+  @example
+  {% render 'product-tracker-button', product: product, wrapper_class: 'product-main__setup-btn' %}
+{% enddoc %}
+
+{%- liquid
+  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
+  assign build_categories = 'cpu,gpu,case,storage,psu,ram,cooler,fan' | split: ','
+
+  assign category = ''
+  assign feature = ''
+  assign has_category_tag = false
+  for tag in product.tags
+    if tag contains 'category:'
+      assign has_category_tag = true
+      assign tag_category = tag | remove_first: 'category:' | strip
+      if setup_categories contains tag_category
+        assign category = tag_category
+        assign feature = 'setup'
+      elsif build_categories contains tag_category
+        assign category = tag_category
+        assign feature = 'build'
+      endif
+    endif
+  endfor
+
+  assign tracker_note = ''
+  if feature == blank
+    if has_category_tag
+      assign tracker_note = "Not one of My Setup's 6 categories (computer, monitor, keyboard, mouse, headset, webcam) or My Build's 8 part categories (cpu, gpu, case, storage, psu, ram, cooler, fan)."
+    else
+      assign tracker_note = 'Not part of a My Setup or My Build category yet.'
+    endif
+  endif
+-%}
+
+<div
+  class="product-tracker {{ wrapper_class }}"
+  {%- if feature == 'build' %} data-build-add-wrapper{% elsif feature == 'setup' %} data-setup-add-wrapper{% endif %}
+>
+  {%- if feature == 'build' -%}
+    <button
+      type="button"
+      class="btn btn--ghost product-tracker__btn"
+      data-build-add
+      data-category="{{ category }}"
+      data-handle="{{ product.handle }}"
+      data-title="{{ product.title | escape }}"
+      data-url="{{ product.url }}"
+      data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 200 }}{% endif %}"
+    >
+      Add to My Build
+    </button>
+  {%- elsif feature == 'setup' -%}
+    <button
+      type="button"
+      class="btn btn--ghost product-tracker__btn"
+      data-setup-add
+      data-category="{{ category }}"
+      data-handle="{{ product.handle }}"
+      data-title="{{ product.title | escape }}"
+      data-url="{{ product.url }}"
+      data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 200 }}{% endif %}"
+    >
+      Add to My Setup
+    </button>
+  {%- else -%}
+    <button
+      type="button"
+      class="btn btn--ghost product-tracker__btn"
+      disabled
+      aria-describedby="tracker-note-{{ product.id }}"
+    >
+      Add to My Setup
+    </button>
+  {%- endif -%}
+  {%- if tracker_note != blank -%}
+    <p class="product-tracker__note" id="tracker-note-{{ product.id }}">{{ tracker_note }}</p>
+  {%- endif -%}
+</div>

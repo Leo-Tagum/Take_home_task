@@ -1,10 +1,11 @@
 {% comment %}
-  Site header: wordmark + tagline, primary nav, cart, and the My Setup
-  button (opens snippets/setup-drawer.liquid; wiring + count bubble live in
-  assets/my-setup.js, Task 5). "Find your setup" and "Build a PC" point at
-  pages built in Tasks 4 and 6 — hardcoded here since those Shopify Pages
-  don't exist until then, but the handles are fixed so this keeps working
-  once they do.
+  Site header: wordmark + tagline, primary nav, cart, and the My Setup /
+  My Build tracker buttons (open snippets/setup-drawer.liquid and
+  snippets/build-drawer.liquid respectively; wiring + count bubbles live in
+  assets/my-setup.js and assets/my-build.js). "Find your setup" and
+  "Build a PC" point at pages built in Tasks 4 and 6 — hardcoded here since
+  those Shopify Pages don't exist until then, but the handles are fixed so
+  this keeps working once they do.
 {% endcomment %}
 
 <header class="site-header{% if section.settings.sticky %} site-header--sticky{% endif %}">
@@ -24,9 +25,14 @@
     </nav>
 
     <div class="site-header__actions">
-      <button type="button" class="btn btn--ghost site-header__setup-btn" data-setup-open>
+      <button type="button" class="btn btn--ghost site-header__tracker-btn" data-setup-open>
         My Setup
-        <span class="site-header__setup-count" data-setup-count hidden>0</span>
+        <span class="site-header__tracker-count" data-setup-count hidden>0</span>
+      </button>
+
+      <button type="button" class="btn btn--ghost site-header__tracker-btn" data-build-open>
+        My Build
+        <span class="site-header__tracker-count" data-build-count hidden>0</span>
       </button>
 
       {% comment %}
@@ -146,7 +152,7 @@
     line-height: 1;
   }
 
-  .site-header__setup-count {
+  .site-header__tracker-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -161,7 +167,7 @@
     line-height: 1;
   }
 
-  .site-header__setup-count[hidden] {
+  .site-header__tracker-count[hidden] {
     display: none;
   }
 

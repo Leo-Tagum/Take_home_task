@@ -278,18 +278,43 @@ a:hover {
 
 .product-card {
   height: 100%;
+  /* Visual refresh (2026-08-13 request) — deeper shadow + snappier hover
+     lift than the shared `.card` base, scoped here instead of edited on
+     `.card` itself so nothing else that uses the bare card primitive
+     (currently nothing does, but keep it that way) inherits this. */
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
 .product-card__media {
   display: block;
   aspect-ratio: 4 / 3;
+  /* Backstop, not the primary constraint: `.product-card__image` now sets
+     its own `aspect-ratio` directly rather than inheriting a percentage
+     height from this wrapper, so a mismatched/oversized source image (e.g.
+     a portrait product photo) can't stretch this box open in browsers
+     where that percentage-height chain doesn't resolve cleanly. It also
+     now clips the hover zoom below. */
+  overflow: hidden;
   background-color: var(--color-accent-soft);
 }
 
 .product-card__image {
+  display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-card__image {
+  transform: scale(1.05);
 }
 
 .product-card__image--placeholder {
@@ -312,6 +337,18 @@ a:hover {
   gap: 0.375rem;
 }
 
+/* Neutral chip treatment for persona badges, product-card only — the
+   product page's own `.badge` (sections/product-main.liquid) keeps the
+   accent-colored pill look untouched. */
+.product-card__badges .badge {
+  background-color: #f4f4f5;
+  color: #71717a;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+}
+
 .product-card__title-link {
   color: inherit;
 }
@@ -325,33 +362,96 @@ a:hover {
 }
 
 .product-card__title {
-  font-size: 1rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #18181b;
+  letter-spacing: -0.02em;
   line-height: 1.3;
   transition: color 0.15s var(--ease);
 }
 
 .product-card__benefit {
-  color: var(--color-ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  color: #52525b;
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .product-card__price {
   margin-top: auto;
   padding-top: var(--space-1);
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #18181b;
 }
 
 .product-card__price-compare {
   margin-left: 0.4em;
-  color: var(--color-ink-soft);
+  color: #a1a1aa;
   font-weight: 400;
-  font-size: 0.875em;
+  font-size: 0.8125rem;
 }
 
 .product-card__setup-btn {
-  width: 100%;
   margin-top: var(--space-1);
+}
+
+/* Dark-gradient reskin of the tracker button ("Add to My Setup"/"Add to My
+   Build"), product-card only — the same button on the product page
+   (.product-main__setup-btn) keeps the sitewide .btn--ghost outline look.
+   Two classes on this selector (.product-card + .product-tracker__btn)
+   out-specificity .btn--ghost's own rules, so no !important is needed to
+   win the cascade. */
+.product-card .product-tracker__btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(45deg, #18181b, #27272a);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.product-card .product-tracker__btn:hover:not(:disabled) {
+  background: linear-gradient(45deg, #27272a, #3f3f46);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.product-card .product-tracker__btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: left 0.5s;
+}
+
+.product-card .product-tracker__btn:hover:not(:disabled)::before {
+  left: 100%;
+}
+
+/* "Add to My Setup" / "Add to My Build" — shared by
+   snippets/product-tracker-button.liquid across the product page and every
+   product-card grid. `.product-tracker__note` is the caption that explains
+   a disabled button (missing/unsupported category) instead of leaving it
+   silently inert — see that snippet's doc comment. */
+.product-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.product-tracker__btn {
+  width: 100%;
+}
+
+.product-tracker__note {
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 /* ==========================================================================
@@ -721,7 +821,257 @@ html.setup-drawer-locked {
    unaffected (design doc §4). Covers buttons that don't exist yet too
    (e.g. quiz results cards fetched later), since it's a selector rule,
    not a one-time DOM query. */
-.no-setup-storage [data-setup-add],
+.no-setup-storage [data-setup-add-wrapper],
 .no-setup-storage [data-setup-open] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   My Build drawer — snippets/build-drawer.liquid + assets/my-build.js.
+   Structural twin of "My Setup drawer" above (see that block's comment for
+   the native-<dialog> reasoning); kept as its own selectors rather than
+   renamed/shared ones so this addition never touches My Setup's working
+   CSS. Class-name suffixes (__header, __slot, __clear, etc.) mirror
+   .setup-drawer's 1:1.
+   ========================================================================== */
+
+.build-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 70;
+  width: min(24rem, 100vw);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateX(100%);
+  transition: transform 0.35s var(--ease);
+}
+
+.build-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.build-drawer::backdrop {
+  background-color: rgba(22, 24, 29, 0.45);
+}
+
+.build-drawer.is-open {
+  transform: translateX(0);
+}
+
+.build-drawer.is-peeking {
+  transform: translateX(calc(100% - 5.5rem));
+}
+
+.build-drawer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.build-drawer__title {
+  font-size: 1.125rem;
+}
+
+.build-drawer__progress {
+  margin-top: 0.2rem;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+}
+
+.build-drawer__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-soft);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.build-drawer__close:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.build-drawer__list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.build-drawer__slot {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.build-drawer__slot-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.build-drawer__slot-body.is-empty {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.build-drawer__slot-thumb {
+  flex-shrink: 0;
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--color-accent-soft);
+}
+
+.build-drawer__slot-thumb img,
+.build-drawer__slot-thumb--placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.build-drawer__slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.build-drawer__slot-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.build-drawer__slot-title {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.build-drawer__slot-title:hover {
+  color: var(--color-accent);
+}
+
+.build-drawer__slot-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.build-drawer__slot-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.build-drawer__slot-remove:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.build-drawer__footer {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.build-drawer__clear {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.build-drawer__clear:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 480px) {
+  .build-drawer {
+    width: 100vw;
+  }
+}
+
+.build-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-3);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75em 1.25em;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-card-hover);
+  transform: translate(-50%, 0.5rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+.build-toast[hidden] {
+  display: none;
+}
+
+.build-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+html.build-drawer-locked {
+  overflow: hidden;
+}
+
+/* localStorage unavailable → every My Build trigger hides itself, site
+   unaffected — same degradation as My Setup above. */
+.no-build-storage [data-build-add-wrapper],
+.no-build-storage [data-build-open] {
   display: none !important;
 }

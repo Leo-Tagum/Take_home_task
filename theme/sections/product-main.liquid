@@ -7,28 +7,15 @@
   so prices/compare-at prices arrive pre-formatted via `| money` instead of
   guessing currency formatting in JS.
 
-  "Add to My Setup" mirrors snippets/product-card.liquid's button exactly
-  (same data-* contract) so Task 5's assets/my-setup.js can wire both with
-  one delegated listener.
+  "Add to My Setup" / "Add to My Build" is rendered via
+  snippets/product-tracker-button.liquid, shared with
+  snippets/product-card.liquid, so both carry the same data-* contract for
+  assets/my-setup.js / assets/my-build.js (one delegated listener each) and
+  the same disabled-reason messaging.
 {% endcomment %}
 
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
-
-  # See snippets/product-card.liquid for why an unrecognized category (e.g.
-  # a hero GPU/RAM/SSD component, task10.md 10.3) falls back to blank here
-  # instead of enabling an "Add to My Setup" button that would silently
-  # no-op — the drawer only has these 6 slots (setup-drawer.liquid).
-  assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
-  assign category = ''
-  for tag in product.tags
-    if tag contains 'category:'
-      assign tag_category = tag | remove_first: 'category:' | strip
-      if setup_categories contains tag_category
-        assign category = tag_category
-      endif
-    endif
-  endfor
 -%}
 
 {%- capture badges -%}
@@ -175,21 +162,7 @@
       {%- endif -%}
     {%- endform -%}
 
-    <button
-      type="button"
-      class="btn btn--ghost product-main__setup-btn"
-      data-setup-add
-      data-category="{{ category }}"
-      data-handle="{{ product.handle }}"
-      data-title="{{ product.title | escape }}"
-      data-url="{{ product.url }}"
-      data-image="{{ product.featured_image | image_url: width: 200 }}"
-      {%- if category == blank %}
-        disabled
-      {% endif %}
-    >
-      Add to My Setup
-    </button>
+    {% render 'product-tracker-button', product: product, wrapper_class: 'product-main__setup-btn' %}
   </div>
 </div>
 
@@ -326,7 +299,6 @@
   }
 
   .product-main__setup-btn {
-    width: 100%;
     margin-top: var(--space-2);
   }
 {% endstylesheet %}

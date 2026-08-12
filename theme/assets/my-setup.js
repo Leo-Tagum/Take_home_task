@@ -372,8 +372,14 @@
     persist();
     renderAll();
 
-    if (!isSameProduct) {
-      var label = (CATEGORY_LABELS[category] || category).toLowerCase();
+    var label = (CATEGORY_LABELS[category] || category).toLowerCase();
+    if (isSameProduct) {
+      // Nothing changed, but silence here reads exactly like the "click it,
+      // nothing happens" bug this feature has already been mistaken for
+      // once (see snippets/product-tracker-button.liquid) — a toast
+      // confirms the click landed, even though there's nothing new to peek at.
+      showToast('Already saved as your ' + label);
+    } else {
       showToast((previous ? 'Swapped your ' : 'Added your ') + label);
       peekDrawer();
     }
