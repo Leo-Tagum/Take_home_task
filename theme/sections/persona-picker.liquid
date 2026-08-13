@@ -1,118 +1,858 @@
 {% comment %}
-  CUSTOM SECTION #1 — persona picker. Up to 8 clickable cards, one per
-  block; each links to a persona-filtered collection (or any URL the
-  merchant picks). Slugs/labels here are merchant-entered copy, not read
-  from snippets/persona-label.liquid — that snippet maps *product tags* to
-  badge text, this section is freeform block content the merchant edits in
-  the theme customizer. Default blocks below use the 6 personas from the
-  design doc, with the exact `/collections/all/persona-<slug>` URL shape
-  Shopify's tag filtering produces for a `persona:<slug>` product tag (see
-  sections/collection-grid.liquid for the pill-generation side of this).
+  CUSTOM SECTION #1 — persona picker, redesigned 2026-08-13 into a single
+  spotlighted profile card (see docs/plans/2026-08-13-persona-picker-spotlight-design.md
+  for the full rationale, and its follow-up revision below). One card is
+  shown at a time — cover photo band, avatar bubble, name/subline, 3 tabs
+  (who they are / what they need / a shop CTA) — with a row of small icon
+  "dots" underneath to switch personas, echoing a profile-card reference
+  the merchant provided. No side-by-side rail: only ever one card visible,
+  centered, matching that reference's single-card feel.
+
+  Hovering or keyboard-focusing a dot:
+    - crossfades a full-bleed, blurred backdrop photo behind the whole
+      section AND the card's own (smaller, more saturated) cover band to
+      that persona's photo — same source image, two crossfading treatments
+    - repopulates the card's content across its 3 tabs
+  Leaving the dots (mouse out past a grace period, tab out, outside tap,
+  Escape) reverts back to a default persona — the shopper's own quiz
+  answer from localStorage (`clearspec:persona`) when it matches a block
+  here, else the first block.
+
+  This intentionally follows snippets/hotspot-figure.liquid + assets/hotspot.js's
+  pattern: ONE shared card repopulated via data-* attributes read off
+  whichever dot is active, rather than pre-rendering a copy per persona.
+  Slugs/labels are still merchant-entered copy, not read from
+  snippets/persona-label.liquid — that snippet maps *product tags* to badge
+  text, this section is freeform block content the merchant edits in the
+  theme customizer. Default blocks below use the 6 personas from the design
+  doc, with the exact `/collections/all/persona-<slug>` URL shape Shopify's
+  tag filtering produces for a `persona:<slug>` product tag (see
+  sections/collection-grid.liquid for the pill-generation side of this) —
+  that same slug, parsed back out of the link below, is what's compared
+  against the shopper's stored quiz persona to pick the default.
 {% endcomment %}
 
-<div class="persona-picker">
-  <div class="section-head">
-    <div class="section-head__title">
-      <h2>{{ section.settings.heading }}</h2>
-      {%- if section.settings.subheading != blank -%}
-        <p class="section-head__subheading">{{ section.settings.subheading }}</p>
-      {%- endif -%}
-    </div>
+{%- liquid
+  assign first_block = section.blocks.first
+  assign first_bg_url = first_block.settings.background_image | image_url: width: 1600
+-%}
+
+<div class="persona-picker full-width" data-persona-picker>
+  <div class="persona-picker__backdrop" aria-hidden="true">
+    <img class="persona-picker__backdrop-layer is-front" data-backdrop-layer alt="" width="1600" height="900" {% if first_bg_url != blank %}src="{{ first_bg_url }}"{% endif %}>
+    <img class="persona-picker__backdrop-layer" data-backdrop-layer alt="" width="1600" height="900">
   </div>
 
-  {%- if section.blocks.size > 0 -%}
-    <div class="persona-grid">
-      {%- for block in section.blocks -%}
-        <a
-          class="persona-card"
-          href="{{ block.settings.link | default: '#' }}"
-          {{ block.shopify_attributes }}
-        >
-          <span class="persona-card__icon" aria-hidden="true">{{ block.settings.icon | default: '💻' }}</span>
-          <span class="persona-card__label">{{ block.settings.label }}</span>
-          {%- if block.settings.subline != blank -%}
-            <span class="persona-card__sub">{{ block.settings.subline }}</span>
-          {%- endif -%}
-          <span class="persona-card__arrow" aria-hidden="true">→</span>
-        </a>
-      {%- endfor -%}
+  <div class="persona-picker__content">
+    <div class="section-head">
+      <div class="section-head__title">
+        <h2>{{ section.settings.heading }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-head__subheading">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
     </div>
-  {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="persona-picker__stage">
+        <div class="persona-picker__row">
+          <div class="persona-card" data-persona-spotlight>
+            <div class="persona-card__cover" aria-hidden="true">
+              <img class="persona-card__cover-layer is-front" data-cover-layer alt="" width="640" height="360" {% if first_bg_url != blank %}src="{{ first_bg_url }}"{% endif %}>
+              <img class="persona-card__cover-layer" data-cover-layer alt="" width="640" height="360">
+            </div>
+
+            <div class="persona-card__avatar" data-spotlight-icon aria-hidden="true">{{ first_block.settings.icon | default: '💻' }}</div>
+
+            <div class="persona-card__identity">
+              <p class="persona-card__label" data-spotlight-label>{{ first_block.settings.label }}</p>
+              {%- if first_block.settings.subline != blank -%}
+                <p class="persona-card__sub" data-spotlight-sub>{{ first_block.settings.subline }}</p>
+              {%- else -%}
+                <p class="persona-card__sub" data-spotlight-sub hidden></p>
+              {%- endif -%}
+            </div>
+
+            <div class="persona-card__tabs" role="tablist">
+              <button type="button" role="tab" id="persona-tab-identity-{{ section.id }}" aria-controls="persona-panel-identity-{{ section.id }}" aria-selected="true" tabindex="0" data-tab="identity">
+                {{ section.settings.tab_label_identity | default: 'Who you are' }}
+              </button>
+              <button type="button" role="tab" id="persona-tab-needs-{{ section.id }}" aria-controls="persona-panel-needs-{{ section.id }}" aria-selected="false" tabindex="-1" data-tab="needs">
+                {{ section.settings.tab_label_needs | default: 'What you need' }}
+              </button>
+              <button type="button" role="tab" id="persona-tab-shop-{{ section.id }}" aria-controls="persona-panel-shop-{{ section.id }}" aria-selected="false" tabindex="-1" data-tab="shop">
+                {{ section.settings.tab_label_shop | default: 'Shop' }}
+              </button>
+            </div>
+
+            <div class="persona-card__body">
+              <div
+                class="persona-card__panel"
+                role="tabpanel"
+                id="persona-panel-identity-{{ section.id }}"
+                aria-labelledby="persona-tab-identity-{{ section.id }}"
+                data-tab-panel="identity"
+              >
+                <p data-spotlight-identity>{{ first_block.settings.identity_text | default: "Add this persona's description in the theme customizer." }}</p>
+              </div>
+              <div
+                class="persona-card__panel"
+                role="tabpanel"
+                id="persona-panel-shop-{{ section.id }}"
+                aria-labelledby="persona-tab-shop-{{ section.id }}"
+                data-tab-panel="shop"
+                hidden
+              >
+                <a class="btn btn--primary persona-card__cta" data-spotlight-cta href="{{ first_block.settings.link | default: '#' }}">
+                  {{ first_block.settings.cta_label | default: 'Shop your picks' }}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {%- comment -%}
+            The "What you need" tab doesn't live inside the card at all — it's
+            this separate panel, closed (0 width/height) until that tab is
+            selected. JS only ever toggles a `data-persona-programs.is-open`
+            class; the slide/expand/fade motion itself is pure CSS transition
+            off that class, no animation JS needed. Its DOM id is the SAME
+            "persona-panel-needs-*" id the needs tab's aria-controls already
+            points to above — the ARIA relationship just moved with the panel.
+          {%- endcomment -%}
+          <div
+            class="persona-programs"
+            role="tabpanel"
+            id="persona-panel-needs-{{ section.id }}"
+            aria-labelledby="persona-tab-needs-{{ section.id }}"
+            data-persona-programs
+          >
+            <div class="persona-programs__inner">
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign p_name_key = 'program_' | append: i | append: '_name'
+                  assign p_desc_key = 'program_' | append: i | append: '_description'
+                  assign p_image_key = 'program_' | append: i | append: '_image'
+                  assign p_name = first_block.settings[p_name_key]
+                  assign p_desc = first_block.settings[p_desc_key]
+                  assign p_image_url = first_block.settings[p_image_key] | image_url: width: 88
+                -%}
+                <div class="persona-programs__item" data-program-slot>
+                  <img
+                    class="persona-programs__icon"
+                    data-program-icon
+                    alt=""
+                    width="44"
+                    height="44"
+                    {% if p_image_url != blank %}src="{{ p_image_url }}"{% else %}hidden{% endif %}
+                  >
+                  <span class="persona-programs__icon-fallback" data-program-icon-fallback aria-hidden="true" {% if p_image_url != blank %}hidden{% endif %}>🧩</span>
+                  <div class="persona-programs__text">
+                    <p class="persona-programs__name" data-program-name>{{ p_name }}</p>
+                    <p class="persona-programs__desc" data-program-desc>{{ p_desc }}</p>
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+
+        <div class="persona-dots" data-persona-dots>
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign slug = block.settings.link | split: 'persona-' | last
+              assign bg_url = block.settings.background_image | image_url: width: 1600
+            -%}
+            <button
+              type="button"
+              class="persona-dots__item"
+              data-persona-dot
+              data-slug="{{ slug | escape }}"
+              data-icon="{{ block.settings.icon | default: '💻' | escape }}"
+              data-label="{{ block.settings.label | escape }}"
+              data-sub="{{ block.settings.subline | escape }}"
+              data-identity="{{ block.settings.identity_text | default: "Add this persona's description in the theme customizer." | escape }}"
+              data-cta-label="{{ block.settings.cta_label | default: 'Shop your picks' | escape }}"
+              data-cta-link="{{ block.settings.link }}"
+              {% if bg_url != blank %}data-bg="{{ bg_url }}"{% endif %}
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign p_name_key = 'program_' | append: i | append: '_name'
+                  assign p_desc_key = 'program_' | append: i | append: '_description'
+                  assign p_image_key = 'program_' | append: i | append: '_image'
+                  assign p_image_url = block.settings[p_image_key] | image_url: width: 88
+                -%}
+                data-program-{{ i }}-name="{{ block.settings[p_name_key] | escape }}"
+                data-program-{{ i }}-desc="{{ block.settings[p_desc_key] | escape }}"
+                {% if p_image_url != blank %}data-program-{{ i }}-icon="{{ p_image_url }}"{% endif %}
+              {%- endfor -%}
+              aria-label="{{ block.settings.label | escape }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              <span aria-hidden="true">{{ block.settings.icon | default: '💻' }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
 </div>
+
+{% javascript %}
+  (function () {
+    var root = document.querySelector('[data-persona-picker]');
+    if (!root) return;
+
+    var PERSONA_STORAGE_KEY = 'clearspec:persona';
+    // Grace period between leaving the dots and actually resetting — long
+    // enough for the mouse to travel from a dot down into the card (e.g.
+    // to click the Shop button) without the content switching out from
+    // under the cursor mid-move.
+    var RESET_DELAY_MS = 300;
+
+    var dotsRoot = root.querySelector('[data-persona-dots]');
+    var card = root.querySelector('[data-persona-spotlight]');
+    var dots = root.querySelectorAll('[data-persona-dot]');
+    var backdropLayers = root.querySelectorAll('[data-backdrop-layer]');
+    var coverLayers = root.querySelectorAll('[data-cover-layer]');
+    var spotlightIcon = root.querySelector('[data-spotlight-icon]');
+    var spotlightLabel = root.querySelector('[data-spotlight-label]');
+    var spotlightSub = root.querySelector('[data-spotlight-sub]');
+    var identityEl = root.querySelector('[data-spotlight-identity]');
+    var ctaEl = root.querySelector('[data-spotlight-cta]');
+    var tabs = root.querySelectorAll('[role="tab"]');
+    var panels = root.querySelectorAll('[data-tab-panel]');
+    var programsPanel = root.querySelector('[data-persona-programs]');
+    // Cache each program row's pieces once — populated per persona inside
+    // show(), same idea as identityEl/ctaEl above, just three of them.
+    var programSlots = Array.prototype.map.call(root.querySelectorAll('[data-program-slot]'), function (slot) {
+      return {
+        img: slot.querySelector('[data-program-icon]'),
+        fallback: slot.querySelector('[data-program-icon-fallback]'),
+        name: slot.querySelector('[data-program-name]'),
+        desc: slot.querySelector('[data-program-desc]')
+      };
+    });
+    if (!dotsRoot || !card || dots.length === 0 || !identityEl || !ctaEl) return;
+
+    function getStoredPersona() {
+      try {
+        return window.localStorage.getItem(PERSONA_STORAGE_KEY);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    // Crossfades between two <img> layers, waiting for the incoming photo
+    // to actually load before swapping which one is on top — otherwise a
+    // slow connection shows a blank frame mid-transition. Used for both
+    // the section-wide backdrop and the card's own cover band, which share
+    // the same source photo but render it at different sizes/blur amounts.
+    function makeCrossfader(layerA, layerB) {
+      var front = layerA;
+      var back = layerB;
+      return function (bg) {
+        if (!bg || !back || back.getAttribute('src') === bg) return;
+        var incoming = back;
+        var outgoing = front;
+        front = incoming;
+        back = outgoing;
+        incoming.addEventListener(
+          'load',
+          function () {
+            outgoing.classList.remove('is-front');
+            incoming.classList.add('is-front');
+          },
+          { once: true }
+        );
+        incoming.src = bg;
+      };
+    }
+
+    var paintBackdrop = makeCrossfader(backdropLayers[0], backdropLayers[1]);
+    var paintCover = makeCrossfader(coverLayers[0], coverLayers[1]);
+
+    // Default = the shopper's own quiz persona when it matches a block
+    // here, otherwise the first block — same fallback shape as
+    // collection-grid.liquid's highlightRecommendedPill().
+    var stored = getStoredPersona();
+    var defaultDot = dots[0];
+    if (stored) {
+      Array.prototype.some.call(dots, function (dot) {
+        if (dot.getAttribute('data-slug') === stored) {
+          defaultDot = dot;
+          return true;
+        }
+        return false;
+      });
+    }
+
+    var activeDot = dots[0]; // matches the server-rendered default state
+
+    function show(dot) {
+      if (activeDot === dot) return;
+      activeDot.setAttribute('aria-current', 'false');
+      activeDot = dot;
+      dot.setAttribute('aria-current', 'true');
+
+      spotlightIcon.textContent = dot.getAttribute('data-icon') || '';
+      spotlightLabel.textContent = dot.getAttribute('data-label') || '';
+      if (spotlightSub) {
+        var sub = dot.getAttribute('data-sub') || '';
+        spotlightSub.textContent = sub;
+        spotlightSub.hidden = sub === '';
+      }
+      identityEl.textContent = dot.getAttribute('data-identity') || '';
+      ctaEl.textContent = dot.getAttribute('data-cta-label') || '';
+      ctaEl.setAttribute('href', dot.getAttribute('data-cta-link') || '#');
+
+      for (var i = 0; i < programSlots.length; i++) {
+        var n = i + 1;
+        var slot = programSlots[i];
+        var iconUrl = dot.getAttribute('data-program-' + n + '-icon') || '';
+        if (slot.name) slot.name.textContent = dot.getAttribute('data-program-' + n + '-name') || '';
+        if (slot.desc) slot.desc.textContent = dot.getAttribute('data-program-' + n + '-desc') || '';
+        if (slot.img) {
+          slot.img.hidden = iconUrl === '';
+          if (iconUrl !== '') slot.img.src = iconUrl;
+        }
+        if (slot.fallback) slot.fallback.hidden = iconUrl !== '';
+      }
+
+      var bg = dot.getAttribute('data-bg');
+      paintBackdrop(bg);
+      paintCover(bg);
+    }
+
+    var resetTimer = null;
+
+    function cancelScheduledReset() {
+      if (resetTimer) {
+        window.clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+    }
+
+    function scheduleReset() {
+      cancelScheduledReset();
+      resetTimer = window.setTimeout(function () {
+        resetTimer = null;
+        show(defaultDot);
+      }, RESET_DELAY_MS);
+    }
+
+    function resetNow() {
+      cancelScheduledReset();
+      show(defaultDot);
+    }
+
+    Array.prototype.forEach.call(dots, function (dot) {
+      dot.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'mouse') {
+          cancelScheduledReset();
+          show(dot);
+        }
+      });
+      dot.addEventListener('focus', function () {
+        cancelScheduledReset();
+        show(dot);
+      });
+      dot.addEventListener('click', function () {
+        cancelScheduledReset();
+        show(dot);
+      });
+    });
+
+    // Leaving the dots schedules a reset; entering the card (to read or
+    // click Shop) cancels it, same as leaving the card schedules one
+    // again. Only a genuine "moved on" signal — tabbing out, an outside
+    // tap, Escape — resets immediately.
+    dotsRoot.addEventListener('pointerleave', scheduleReset);
+    card.addEventListener('pointerenter', cancelScheduledReset);
+    card.addEventListener('pointerleave', scheduleReset);
+    root.addEventListener('focusout', function (event) {
+      if (!root.contains(event.relatedTarget)) resetNow();
+    });
+    root.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') resetNow();
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (!root.contains(event.target)) resetNow();
+    });
+
+    // Apply the shopper's stored persona (if any) over the server-rendered
+    // first-block default, without waiting for a hover.
+    if (defaultDot !== dots[0]) show(defaultDot);
+
+    // Tabs — standard ARIA tabs pattern: roving tabindex, arrow/Home/End.
+    function selectTab(tab) {
+      Array.prototype.forEach.call(tabs, function (t) {
+        var selected = t === tab;
+        t.setAttribute('aria-selected', selected ? 'true' : 'false');
+        t.tabIndex = selected ? 0 : -1;
+      });
+      Array.prototype.forEach.call(panels, function (panel) {
+        panel.hidden = panel.getAttribute('data-tab-panel') !== tab.getAttribute('data-tab');
+      });
+      // The programs panel lives outside the card and animates open/closed
+      // via CSS transition instead of the hidden-attribute hard cut the
+      // panels above use — hidden can't transition, and this one needs to
+      // slide/expand, not just appear.
+      if (programsPanel) programsPanel.classList.toggle('is-open', tab.getAttribute('data-tab') === 'needs');
+    }
+
+    Array.prototype.forEach.call(tabs, function (tab, index) {
+      tab.addEventListener('click', function () {
+        selectTab(tab);
+      });
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+        else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+        else if (event.key === 'Home') next = tabs[0];
+        else if (event.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          event.preventDefault();
+          next.focus();
+          selectTab(next);
+        }
+      });
+    });
+  })();
+{% endjavascript %}
 
 {% stylesheet %}
   .persona-picker {
+    position: relative;
     padding-block: var(--space-4);
+    overflow: hidden;
   }
 
-  .persona-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
-    gap: var(--space-2);
+  .persona-picker__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--color-accent-soft), var(--color-bg));
   }
+
+  .persona-picker__backdrop-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(3px) brightness(0.92);
+    /* Scaled up so the blur's soft edge never peeks in from the frame. */
+    transform: scale(1.15);
+    opacity: 0;
+    transition: opacity 1s var(--ease);
+  }
+
+  .persona-picker__backdrop-layer.is-front {
+    opacity: 1;
+  }
+
+  .persona-picker__content {
+    display: grid;
+    grid-template-columns: var(--content-grid);
+  }
+
+  .persona-picker__content > * {
+    grid-column: 2;
+  }
+
+  /* The heading floats directly on the crossfading photo, so it gets a
+     translucent white backing to sit on — at 40% opacity this is a
+     deliberate trade-off, not a guarantee: on a dark/busy backdrop photo
+     the heading can still be harder to read than a fully opaque panel
+     would be. Revisit if that becomes a real problem on your photo set. */
+  .persona-picker .section-head {
+    justify-content: center;
+  }
+
+  .persona-picker .section-head__title {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.4);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+
+  .persona-picker__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    width: 90vw;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  /* ==========================================================================
+     Persona card — one profile-style card, spotlighting whichever persona
+     is active: blurred cover band, avatar bubble overlapping it, name/sub,
+     tabs, tab content. Borrows the merchant's reference card's anatomy.
+     ========================================================================== */
 
   .persona-card {
     position: relative;
+    width: 100%;
+    /* Fluid instead of a flat cap, so the whole composition actually grows
+       toward the 1200px/90vw stage container on large screens instead of
+       pinning at a phone-friendly size everywhere. */
+    max-width: clamp(20rem, 60vw, 34rem);
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-    padding: var(--space-3);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background-color: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: var(--radius);
-    color: var(--color-ink);
-    box-shadow: var(--shadow-card);
-    transition:
-      transform 0.2s var(--ease),
-      border-color 0.2s var(--ease),
-      box-shadow 0.2s var(--ease);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    overflow: hidden;
   }
 
-  .persona-card:hover {
-    text-decoration: none;
-    transform: translateY(-6px);
-    border-color: var(--color-accent);
-    box-shadow: var(--shadow-card-hover);
+  .persona-card__cover {
+    position: relative;
+    height: 7rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: var(--color-accent-soft);
   }
 
-  .persona-card__icon {
+  .persona-card__cover-layer {
+    position: absolute;
+    inset: -25% 0 0 0;
+    width: 100%;
+    height: 150%;
+    object-fit: cover;
+    filter: blur(24px) saturate(1.15);
+    transform: scale(1.2);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .persona-card__cover-layer.is-front {
+    opacity: 1;
+  }
+
+  .persona-card__avatar {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: 0.35rem;
+    /* Sized off one custom property so the negative margin below can stay
+       exactly "half the avatar" (the overlap onto the cover band) at
+       whatever size clamp() lands on, instead of a fixed offset going
+       stale the moment the avatar itself scales with the viewport. */
+    --avatar-size: clamp(3.5rem, 3rem + 2vw, 4.5rem);
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    margin: calc(var(--avatar-size) / -2) auto 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-accent-soft);
-    font-size: 1.375rem;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  }
+
+  .persona-card__identity {
+    padding: 0.5rem var(--space-3) 0;
+    text-align: center;
   }
 
   .persona-card__label {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.0625rem;
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
     line-height: 1.3;
   }
 
   .persona-card__sub {
+    margin-top: 0.15rem;
     color: var(--color-ink-soft);
     font-size: 0.875rem;
   }
 
-  .persona-card__arrow {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    color: var(--color-accent);
-    opacity: 0;
-    transform: translateX(-6px);
-    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+  .persona-card__sub[hidden] {
+    display: none;
   }
 
-  .persona-card:hover .persona-card__arrow {
+  .persona-card__tabs {
+    display: flex;
+    margin-top: var(--space-2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .persona-card__tabs button {
+    flex: 1 1 auto;
+    padding: 0.75em 0.5em;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--color-ink-soft);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition:
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+
+  .persona-card__tabs button:hover {
+    color: var(--color-ink);
+  }
+
+  .persona-card__tabs button[aria-selected="true"] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+  }
+
+  .persona-card__tabs button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .persona-card__body {
+    padding: clamp(1rem, 0.85rem + 1vw, 1.5rem);
+  }
+
+  .persona-card__panel {
+    color: var(--color-ink-soft);
+    line-height: 1.6;
+    animation: persona-spotlight-in 0.35s var(--ease);
+  }
+
+  @keyframes persona-spotlight-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .persona-card__panel .btn {
+    width: 100%;
+  }
+
+  /* ==========================================================================
+     Persona programs panel — appears only while the "What you need" tab is
+     active. Mobile-first: stacked below the card, expanding open by height.
+     The card "shifting left" on wider screens isn't an explicit transform —
+     it's a side-effect of the card and this panel being centered together
+     as a flex pair once the panel's width stops being zero, so the row's
+     own centering does the moving.
+     ========================================================================== */
+
+  .persona-picker__row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .persona-programs {
+    width: 100%;
+    /* Matches the card's own fluid cap so the two line up edge-to-edge
+       when stacked on mobile/tablet. */
+    max-width: clamp(20rem, 60vw, 34rem);
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      max-height 0.4s var(--ease),
+      opacity 0.3s var(--ease) 0.1s;
+  }
+
+  .persona-programs.is-open {
+    /* Capped to the smaller of a fixed ceiling or 70% of the actual
+       viewport height — on a short/landscape phone screen this keeps the
+       panel from trying to grow taller than the screen itself; overflow-y
+       below turns any excess content into an internal scroll instead of
+       clipping it. */
+    max-height: min(40rem, 70vh);
     opacity: 1;
-    transform: translateX(0);
+    margin-top: var(--space-3);
+    overflow-y: auto;
+  }
+
+  .persona-programs.is-open .persona-programs__inner {
+    transform: translateY(0);
+  }
+
+  .persona-programs__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    padding: clamp(1rem, 0.85rem + 1vw, 1.5rem);
+    background-color: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    /* The wrapper's max-height reveals the space; this is what actually
+       "slides" — content eases up into place as it's revealed, on top of
+       the fade, instead of just appearing. Direction matches the reveal
+       axis: vertical on the mobile stacked layout below, swapped to
+       horizontal alongside the row layout at the 768px breakpoint. */
+    transform: translateY(12px);
+    transition: transform 0.4s var(--ease);
+  }
+
+  .persona-programs__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: clamp(0.5rem, 0.45rem + 0.3vw, 0.75rem);
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: var(--radius);
+    transition:
+      transform 0.2s var(--ease),
+      background-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  .persona-programs__item:hover {
+    transform: translateY(-2px);
+    background-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  .persona-programs__icon,
+  .persona-programs__icon-fallback {
+    flex-shrink: 0;
+    width: clamp(2.25rem, 2rem + 1vw, 2.75rem);
+    height: clamp(2.25rem, 2rem + 1vw, 2.75rem);
+    border-radius: var(--radius);
+  }
+
+  .persona-programs__icon {
+    object-fit: cover;
+  }
+
+  .persona-programs__icon-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-accent-soft);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  }
+
+  .persona-programs__icon[hidden],
+  .persona-programs__icon-fallback[hidden] {
+    display: none;
+  }
+
+  .persona-programs__text {
+    min-width: 0;
+  }
+
+  .persona-programs__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+    line-height: 1.3;
+  }
+
+  .persona-programs__desc {
+    margin-top: 0.15rem;
+    color: var(--color-ink-soft);
+    font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+    line-height: 1.5;
+  }
+
+  /* Side-by-side once there's comfortably enough room. Deliberately not
+     the 900px breakpoint the rest of the theme uses for its two-column
+     layouts (hero.liquid, product-main.liquid) — 768px here matches an
+     explicit spec for this section. */
+  @media (min-width: 768px) {
+    .persona-picker__row {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .persona-programs {
+      width: 0;
+      max-width: none;
+      max-height: none;
+      transition:
+        width 0.4s var(--ease),
+        opacity 0.3s var(--ease) 0.1s;
+    }
+
+    .persona-programs.is-open {
+      width: clamp(16rem, 28vw, 26rem);
+      margin-top: 0;
+      margin-left: var(--space-3);
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    .persona-programs__inner {
+      width: 100%;
+      transform: translateX(16px);
+    }
+
+    .persona-programs.is-open .persona-programs__inner {
+      transform: translateX(0);
+    }
+  }
+
+  /* ==========================================================================
+     Persona dots — the persona switcher: small icon bubbles under the
+     card, no side rail. Reuses the same hover-driven show/reset behavior
+     the card and backdrop respond to.
+     ========================================================================== */
+
+  .persona-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .persona-dots__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(2.25rem, 2rem + 1vw, 2.75rem);
+    height: clamp(2.25rem, 2rem + 1vw, 2.75rem);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    cursor: pointer;
+    transition:
+      border-color 0.15s var(--ease),
+      transform 0.15s var(--ease),
+      box-shadow 0.15s var(--ease);
+  }
+
+  .persona-dots__item:hover,
+  .persona-dots__item:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .persona-dots__item[aria-current="true"] {
+    border-color: var(--color-accent);
+  }
+
+  .persona-dots__item:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 {% endstylesheet %}
 
@@ -131,6 +871,24 @@
       "id": "subheading",
       "label": "t:labels.subheading",
       "default": "Pick the closest match — we'll show you gear that actually fits."
+    },
+    {
+      "type": "text",
+      "id": "tab_label_identity",
+      "label": "t:labels.tab_label_identity",
+      "default": "Who you are"
+    },
+    {
+      "type": "text",
+      "id": "tab_label_needs",
+      "label": "t:labels.tab_label_needs",
+      "default": "What you need"
+    },
+    {
+      "type": "text",
+      "id": "tab_label_shop",
+      "label": "t:labels.tab_label_shop",
+      "default": "Shop"
     }
   ],
   "blocks": [
@@ -158,6 +916,81 @@
           "default": "Everyday use"
         },
         {
+          "type": "image_picker",
+          "id": "background_image",
+          "label": "t:labels.background_image",
+          "info": "t:labels.background_image_info"
+        },
+        {
+          "type": "textarea",
+          "id": "identity_text",
+          "label": "t:labels.identity_text",
+          "info": "t:labels.identity_text_info"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.program_1"
+        },
+        {
+          "type": "image_picker",
+          "id": "program_1_image",
+          "label": "t:labels.program_photo"
+        },
+        {
+          "type": "text",
+          "id": "program_1_name",
+          "label": "t:labels.program_name"
+        },
+        {
+          "type": "textarea",
+          "id": "program_1_description",
+          "label": "t:labels.program_description"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.program_2"
+        },
+        {
+          "type": "image_picker",
+          "id": "program_2_image",
+          "label": "t:labels.program_photo"
+        },
+        {
+          "type": "text",
+          "id": "program_2_name",
+          "label": "t:labels.program_name"
+        },
+        {
+          "type": "textarea",
+          "id": "program_2_description",
+          "label": "t:labels.program_description"
+        },
+        {
+          "type": "header",
+          "content": "t:labels.program_3"
+        },
+        {
+          "type": "image_picker",
+          "id": "program_3_image",
+          "label": "t:labels.program_photo"
+        },
+        {
+          "type": "text",
+          "id": "program_3_name",
+          "label": "t:labels.program_name"
+        },
+        {
+          "type": "textarea",
+          "id": "program_3_description",
+          "label": "t:labels.program_description"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "t:labels.cta_label",
+          "default": "Shop your picks"
+        },
+        {
           "type": "url",
           "id": "link",
           "label": "t:labels.link"
@@ -176,6 +1009,14 @@
             "icon": "🔧",
             "label": "I'm building my first PC",
             "subline": "First-time builder",
+            "identity_text": "You're building your very first PC — exciting, but the parts list is confusing. We'll keep it simple.",
+            "program_1_name": "Windows 11",
+            "program_1_description": "Your PC's operating system — runs smoothly on any modern build, no beefy specs required.",
+            "program_2_name": "Steam",
+            "program_2_description": "Where you'll install and play games — how demanding it is depends entirely on the game, not Steam itself.",
+            "program_3_name": "MSI Afterburner",
+            "program_3_description": "A free tool for checking temps and tuning your new build once it's put together.",
+            "cta_label": "Shop beginner-friendly builds",
             "link": "/collections/all/persona-beginner"
           }
         },
@@ -185,6 +1026,14 @@
             "icon": "📐",
             "label": "I design buildings",
             "subline": "Architecture student",
+            "identity_text": "You're modeling buildings in Revit or SketchUp, and rendering can't be the thing that slows your afternoon down.",
+            "program_1_name": "Revit",
+            "program_1_description": "Building information modeling — leans on your CPU and RAM to keep large models responsive.",
+            "program_2_name": "SketchUp",
+            "program_2_description": "3D concept modeling — smooth viewport orbiting depends mostly on your GPU.",
+            "program_3_name": "Lumion",
+            "program_3_description": "Real-time rendering — the most GPU-hungry of the three, needs a proper discrete graphics card.",
+            "cta_label": "Shop picks for architects",
             "link": "/collections/all/persona-architect"
           }
         },
@@ -194,6 +1043,14 @@
             "icon": "🎬",
             "label": "I edit video",
             "subline": "Video editor",
+            "identity_text": "You're cutting and color-grading footage, and every second spent waiting on a render is a second you don't get back.",
+            "program_1_name": "Adobe Premiere Pro",
+            "program_1_description": "Timeline editing — wants fast storage and a strong CPU for scrubbing and exporting.",
+            "program_2_name": "DaVinci Resolve",
+            "program_2_description": "Color grading — leans heavily on GPU power for real-time color processing.",
+            "program_3_name": "After Effects",
+            "program_3_description": "Motion graphics — RAM-hungry, especially with several layers and previews open at once.",
+            "cta_label": "Shop picks for video editors",
             "link": "/collections/all/persona-video-editor"
           }
         },
@@ -203,6 +1060,14 @@
             "icon": "🎒",
             "label": "I need it for school",
             "subline": "Everyday student",
+            "identity_text": "You need something reliable for docs, browser tabs, and video calls — not a machine built for anything fancier.",
+            "program_1_name": "Microsoft Word",
+            "program_1_description": "Document writing — runs comfortably on almost any modern laptop.",
+            "program_2_name": "Google Chrome",
+            "program_2_description": "Research and browsing — RAM is what keeps dozens of tabs from slowing you down.",
+            "program_3_name": "Zoom",
+            "program_3_description": "Video calls for group projects — a steady CPU and a decent webcam keep things smooth.",
+            "cta_label": "Shop picks for students",
             "link": "/collections/all/persona-student"
           }
         },
@@ -212,6 +1077,14 @@
             "icon": "🍎",
             "label": "I teach and present",
             "subline": "Teacher",
+            "identity_text": "You're running slideshows, hopping on video calls, and want something that just works when the class is watching.",
+            "program_1_name": "PowerPoint",
+            "program_1_description": "Lesson slides — lightweight, runs fine on modest hardware.",
+            "program_2_name": "Zoom",
+            "program_2_description": "Remote classes and meetings — reliability matters more here than raw power.",
+            "program_3_name": "Google Classroom",
+            "program_3_description": "Grading and assignments in the browser — a steady CPU keeps tabs from lagging.",
+            "cta_label": "Shop picks for teachers",
             "link": "/collections/all/persona-teacher"
           }
         },
@@ -221,6 +1094,14 @@
             "icon": "🎮",
             "label": "I game",
             "subline": "Gamer",
+            "identity_text": "You want smooth frame rates and fast load times, whatever you're playing.",
+            "program_1_name": "Steam",
+            "program_1_description": "Your game library — performance depends on what you play, but a strong GPU covers most of it.",
+            "program_2_name": "Discord",
+            "program_2_description": "Voice chat while you play — lightweight, but happy to have a few spare CPU cores.",
+            "program_3_name": "OBS Studio",
+            "program_3_description": "Streaming or recording gameplay — adds real CPU and GPU load on top of the game itself.",
+            "cta_label": "Shop picks for gamers",
             "link": "/collections/all/persona-gamer"
           }
         }

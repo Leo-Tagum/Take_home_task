@@ -15,6 +15,14 @@
   whole job is to make sure a *correctly* disabled button never reads that
   way, now for two features instead of one.
 
+  data-variant-id is stamped here (not just handle/title/url/image) so the
+  drawers' "Add all to cart" button (assets/my-setup.js / my-build.js) has
+  a real variant to POST to /cart/add.js — same caveat as every other
+  data-* attribute here: it's the variant selected/available *at page
+  render time*, not synced if the shopper changes the option selector
+  afterward (that selector never touches this snippet, same pre-existing
+  gap the title/image already had).
+
   @param {product} product
   @param {string} [wrapper_class] - spacing/context class for the outer element
 
@@ -25,6 +33,7 @@
 {%- liquid
   assign setup_categories = 'computer,monitor,keyboard,mouse,headset,webcam' | split: ','
   assign build_categories = 'cpu,gpu,case,storage,psu,ram,cooler,fan' | split: ','
+  assign current_variant = product.selected_or_first_available_variant
 
   assign category = ''
   assign feature = ''
@@ -67,6 +76,7 @@
       data-title="{{ product.title | escape }}"
       data-url="{{ product.url }}"
       data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 200 }}{% endif %}"
+      data-variant-id="{{ current_variant.id }}"
     >
       Add to My Build
     </button>
@@ -80,6 +90,7 @@
       data-title="{{ product.title | escape }}"
       data-url="{{ product.url }}"
       data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 200 }}{% endif %}"
+      data-variant-id="{{ current_variant.id }}"
     >
       Add to My Setup
     </button>

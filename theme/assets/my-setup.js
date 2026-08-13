@@ -55,6 +55,7 @@
   var toastEl = document.querySelector('[data-setup-toast]');
   var progressEl = drawerEl.querySelector('[data-setup-progress]');
   var countEl = document.querySelector('[data-setup-count]');
+  var addAllBtn = drawerEl.querySelector('[data-setup-add-all]');
   var slotEls = Array.prototype.slice.call(drawerEl.querySelectorAll('[data-setup-slot]'));
 
   var CATEGORIES = [];
@@ -164,6 +165,10 @@
         countEl.hidden = true;
       }
     }
+
+    // Nothing saved yet → nothing to add, same "disabled with a reason"
+    // spirit as the tracker button rather than a dead-feeling click.
+    if (addAllBtn) addAllBtn.disabled = filledCount === 0;
   }
 
   function updateCartNudge() {
@@ -367,6 +372,7 @@
       title: button.dataset.title || '',
       url: button.dataset.url || '#',
       image: button.dataset.image || '',
+      variantId: button.dataset.variantId || '',
     };
 
     persist();
@@ -404,6 +410,69 @@
     renderAll();
   }
 
+  // Shopify's Ajax Cart API adds every line in one request and fails the
+  // whole batch atomically if any variant is invalid/sold out — no partial
+  // adds to reconcile. Items saved before data-variant-id existed on the
+  // tracker button (or a since-deleted product) simply have no variantId
+  // and are skipped rather than sent, same "reason, not silence" spirit as
+  // the disabled tracker button — the toast below says so when it happens.
+  function handleAddAllToCart(button) {
+    var savedCount = CATEGORIES.filter(function (category) {
+      return !!state[category];
+    }).length;
+
+    var items = CATEGORIES
+      .map(function (category) {
+        return state[category];
+      })
+      .filter(function (item) {
+        return item && item.variantId;
+      })
+      .map(function (item) {
+        return { id: item.variantId, quantity: 1 };
+      });
+
+    if (items.length === 0) {
+      showToast(
+        savedCount === 0
+          ? 'Nothing saved to My Setup yet.'
+          : "Those saved items don't have cart info yet — reopen them and save again."
+      );
+      return;
+    }
+
+    if (button) button.disabled = true;
+
+    fetch('/cart/add.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: items }),
+    })
+      .then(function (response) {
+        return response.json().then(function (body) {
+          if (!response.ok) throw new Error(body.description || "Couldn't add those to cart.");
+          return fetch('/cart.js');
+        });
+      })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (cart) {
+        var countEl = document.querySelector('.site-header__cart-count');
+        if (countEl) countEl.textContent = cart.item_count;
+
+        var message = items.length === 1 ? '1 item added to cart' : items.length + ' items added to cart';
+        if (items.length < savedCount) message += ' — the rest need re-saving first.';
+        showToast(message);
+      })
+      .catch(function (error) {
+        showToast(error.message || "Couldn't add those to cart — try again.");
+      })
+      .then(function () {
+        if (button) button.disabled = false;
+      });
+  }
+
   document.addEventListener('click', function (event) {
     var openTrigger = event.target.closest('[data-setup-open]');
     if (openTrigger) {
@@ -426,6 +495,12 @@
     var removeTrigger = event.target.closest('[data-setup-remove]');
     if (removeTrigger) {
       handleRemove(removeTrigger.dataset.setupRemove);
+      return;
+    }
+
+    var addAllTrigger = event.target.closest('[data-setup-add-all]');
+    if (addAllTrigger) {
+      handleAddAllToCart(addAllTrigger);
       return;
     }
 

@@ -749,8 +749,16 @@ a:hover {
 }
 
 .setup-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+
+.setup-drawer__add-all {
+  width: 100%;
 }
 
 .setup-drawer__clear {
@@ -1009,8 +1017,16 @@ html.setup-drawer-locked {
 }
 
 .build-drawer__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+
+.build-drawer__add-all {
+  width: 100%;
 }
 
 .build-drawer__clear {

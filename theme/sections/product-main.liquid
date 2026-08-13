@@ -16,12 +16,33 @@
 
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
+  assign spec_rows = product.metafields.clearspec.spec_translations.value
+  assign contact_page = pages['contact']
 -%}
 
 {%- capture badges -%}
   {%- for tag in product.tags -%}
     {%- if tag contains 'persona:' -%}
       <span class="badge">{% render 'persona-label', tag: tag %}</span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- comment -%}
+  Tech Specs accordion (below) reads the SAME metafield
+  sections/spec-translation.liquid does, but shows the raw spec/value pairs
+  instead of the plain-English sentence — that section already owns the
+  plain-English headline further down the page, so this is the technical
+  companion to it, not a duplicate. Same "vanish cleanly when empty"
+  pattern: capture first, only render the wrapper if anything came out.
+{%- endcomment -%}
+{%- capture spec_rows_markup -%}
+  {%- for row in spec_rows -%}
+    {%- if row.spec != blank or row.value != blank -%}
+      <li class="product-main__spec-row">
+        <span class="product-main__spec-label">{{ row.spec }}</span>
+        <span class="product-main__spec-value">{{ row.value }}</span>
+      </li>
     {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
@@ -163,6 +184,34 @@
     {%- endform -%}
 
     {% render 'product-tracker-button', product: product, wrapper_class: 'product-main__setup-btn' %}
+
+    <div class="product-main__details">
+      {%- if spec_rows_markup != blank -%}
+        <details class="product-main__accordion">
+          <summary>
+            <span>Tech Specs</span>
+            <span class="product-main__accordion-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <ul class="product-main__spec-list">
+            {{ spec_rows_markup }}
+          </ul>
+        </details>
+      {%- endif -%}
+
+      <div class="product-main__seller">
+        <h2>Seller Information</h2>
+        <p>
+          {%- if product.vendor != blank -%}
+            Sold by {{ product.vendor }}.
+          {%- else -%}
+            Sold by {{ shop.name }}.
+          {%- endif %}
+          {% if contact_page -%}
+            Questions about this item? <a href="{{ contact_page.url }}">Contact us</a>.
+          {%- endif -%}
+        </p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -289,6 +338,14 @@
 
   .product-main__add-to-cart {
     flex: 1;
+    /* Deliberately not var(--color-accent) — a specific navy, scoped to
+       just this button rather than the sitewide accent token, so it
+       doesn't recolor every primary button/badge/link on the site. */
+    background-color: #1e40af;
+  }
+
+  .product-main__add-to-cart:hover:not(:disabled) {
+    background-color: #1e3a8a;
   }
 
   .product-main__availability {
@@ -300,6 +357,99 @@
 
   .product-main__setup-btn {
     margin-top: var(--space-2);
+  }
+
+  /* .product-tracker__btn is already full-width + pill-shaped from its
+     shared base.css rules (.btn + .product-tracker__btn); only the color
+     scheme needs overriding here — dark text on a navy border instead of
+     the sitewide .btn--ghost's blue-on-blue, matching the navy Add to
+     cart button above it. Two classes on this selector out-specificity
+     .btn--ghost's own rules, same trick base.css already uses for
+     product-card's reskin of this same button (see its comment there). */
+  .product-main__setup-btn .product-tracker__btn {
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    border-color: #1e40af;
+  }
+
+  .product-main__setup-btn .product-tracker__btn:hover:not(:disabled) {
+    background-color: #eff2fa;
+  }
+
+  .product-main__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .product-main__accordion {
+    border-top: 1px solid #e5e7eb;
+    padding-top: var(--space-2);
+  }
+
+  .product-main__accordion summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-weight: 700;
+    list-style: none;
+  }
+
+  /* Hide the default disclosure triangle so the custom chevron span is the
+     only toggle indicator — different browsers render the native marker
+     differently (triangle vs nothing), this keeps it consistent. */
+  .product-main__accordion summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-main__accordion-chevron {
+    transition: transform 0.2s var(--ease);
+  }
+
+  .product-main__accordion[open] .product-main__accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .product-main__spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: var(--space-2);
+    list-style: none;
+  }
+
+  .product-main__spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+  }
+
+  .product-main__spec-label {
+    color: var(--color-ink-soft);
+  }
+
+  .product-main__spec-value {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .product-main__seller {
+    border-top: 1px solid #e5e7eb;
+    padding-top: var(--space-2);
+  }
+
+  .product-main__seller h2 {
+    font-size: 1rem;
+  }
+
+  .product-main__seller p {
+    margin-top: 0.35rem;
+    color: var(--color-ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 {% endstylesheet %}
 

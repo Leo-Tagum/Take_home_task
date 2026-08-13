@@ -12,6 +12,13 @@
   each line item's `data-category` (below) to say what the cart + saved
   setup cover between them. The static copy here is the no-JS/no-storage
   fallback — see design doc §4.
+
+  "Your build so far" (`[data-build-nudge]`) is the same idea for My Build
+  — assets/my-build.js reads the same `data-category` attributes (a case,
+  cooler, GPU, etc. in the cart counts here too) against its own 8 part
+  categories. Two separate boxes, not one merged nudge, since a cart can
+  cover setup categories and build categories at once (a monitor + a CPU
+  cooler, say) and each nudge only speaks to its own checklist.
 {% endcomment %}
 
 {%- if cart.item_count > 0 -%}
@@ -66,6 +73,13 @@
         <p class="eyebrow" data-setup-nudge-eyebrow>Your setup so far</p>
         <p class="cart-main__nudge-text" data-setup-nudge-text>
           Add items to My Setup around the site to see which parts of your setup — computer, monitor, keyboard, mouse, headset, webcam — this cart already covers.
+        </p>
+      </div>
+
+      <div class="cart-main__nudge" data-build-nudge>
+        <p class="eyebrow" data-build-nudge-eyebrow>Your build so far</p>
+        <p class="cart-main__nudge-text" data-build-nudge-text>
+          Add parts to My Build around the site to see which parts of your build — CPU, GPU, case, storage, PSU, RAM, cooler, fan — this cart already covers.
         </p>
       </div>
 
@@ -195,6 +209,16 @@
   }
 
   .setup-nudge__divider {
+    color: var(--color-ink-soft);
+  }
+
+  /* .build-nudge__* — same treatment, populated by assets/my-build.js. */
+  .build-nudge__covered {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .build-nudge__divider {
     color: var(--color-ink-soft);
   }
 
